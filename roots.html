@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roots — John Adiaka Lote</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Barlow:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #0a0904;
+  --concrete:#1a1810;
+  --ink:     #d8d0b8;
+  --muted:   #706850;
+  --gold:    #d4a030;
+  --gold2:   #f0c050;
+  --amber:   #c07820;
+  --rust:    #8a3010;
+  --white:   #f4f0e4;
+  --border:  rgba(212,160,48,0.2);
+  --street:  rgba(30,28,20,0.9);
+}
+
+html, body { width:100%; height:100%; overflow-x:hidden; overflow-y:auto; }
+
+body {
+  background: var(--bg);
+  font-family: 'Barlow', sans-serif;
+  color: var(--ink);
+  position: relative;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── CANVASES ── */
+#cityCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#goldCanvas { position:fixed; inset:0; z-index:1; pointer-events:none; }
+#gridCanvas { position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+/* ── MIRROR REFLECTION EFFECT ── */
+.mirror-line {
+  position:fixed; top:0; left:50%;
+  width:1px; height:100%;
+  background:linear-gradient(to bottom,
+    transparent,
+    rgba(212,160,48,0.15) 30%,
+    rgba(212,160,48,0.08) 70%,
+    transparent);
+  z-index:3; pointer-events:none;
+  animation:mirror-pulse 4s ease-in-out infinite;
+}
+@keyframes mirror-pulse { 0%,100%{opacity:0.4} 50%{opacity:0.8} }
+
+/* ── BACK LINK ── */
+.back-link {
+  position:fixed; top:24px; left:24px; z-index:200;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.58rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--gold); text-decoration:none;
+  border:1px solid var(--border); padding:7px 16px; border-radius:2px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1s;
+  transition:background 0.3s;
+}
+.back-link:hover { background:rgba(212,160,48,0.08); }
+
+/* ── POEM LAYOUT ── */
+.poem-wrap {
+  position:relative; z-index:10;
+  max-width:700px; margin:0 auto;
+  padding:100px 36px 140px;
+}
+
+/* Opening — mirror question */
+.opening {
+  margin-bottom:52px; opacity:0;
+  animation:fade-up 1s ease forwards 0.5s;
+  border-left:3px solid var(--gold);
+  padding-left:20px;
+}
+.poem-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--gold); display:block; margin-bottom:6px;
+}
+.poem-author { font-style:italic; font-size:0.82rem; color:var(--muted); }
+
+.poem-title {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2.5rem,8vw,5rem); font-weight:400;
+  color:var(--gold2); margin-bottom:4px; line-height:0.95;
+  opacity:0; animation:slam-in 1s cubic-bezier(0.16,1,0.3,1) forwards 0.8s;
+  letter-spacing:-0.02em;
+}
+@keyframes slam-in {
+  0%{opacity:0;transform:translateY(30px) scale(0.95)}
+  60%{opacity:1;transform:translateY(-3px) scale(1.01)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.poem-subtitle {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.5em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:60px; margin-top:4px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1.1s;
+}
+
+/* ── STANZAS ── */
+.stanza { margin-bottom:2.8em; position:relative; }
+
+/* Section labels */
+.stanza-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.5rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--amber); display:block; margin-bottom:10px;
+  opacity:0;
+}
+
+/* Lines */
+.line {
+  display:block;
+  font-family:'Barlow',sans-serif;
+  font-size:clamp(1rem,2.3vw,1.18rem);
+  font-weight:300; line-height:1.85;
+  color:var(--ink); opacity:0;
+  transform:translateX(-20px);
+  transition:color 0.3s;
+  letter-spacing:0.01em;
+}
+
+.line em     { font-style:italic; color:var(--gold); font-weight:400; }
+.line strong { color:var(--gold2); font-weight:500; font-style:normal; }
+.line.punch  {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.05rem,2.6vw,1.3rem);
+  color:var(--white); font-weight:400;
+  text-shadow:0 0 20px rgba(212,160,48,0.2);
+}
+.line.gold   { color:var(--gold2); font-weight:400; }
+.line.hook   {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.1rem,2.8vw,1.4rem);
+  color:var(--gold); font-style:italic;
+  text-shadow:0 0 16px rgba(212,160,48,0.25);
+  border-left:3px solid rgba(212,160,48,0.4);
+  padding-left:16px;
+  margin-left:-19px;
+}
+
+.line:hover {
+  color:var(--gold2);
+  transform:translateX(6px) !important;
+  transition:transform 0.2s, color 0.2s;
+}
+
+/* Closing */
+.closing {
+  margin-top:3em;
+  padding-top:2em;
+  border-top:1px solid rgba(212,160,48,0.2);
+}
+.closing-line {
+  display:block;
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.1rem,2.8vw,1.45rem);
+  font-style:italic; color:var(--gold2);
+  line-height:1.75; opacity:0;
+  transform:translateY(10px);
+  text-shadow:0 0 24px rgba(212,160,48,0.2);
+}
+
+/* End */
+.end-mark {
+  display:block; margin-top:32px;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.6rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--amber); opacity:0;
+  animation:fade-up 1s ease forwards 38s;
+}
+
+/* Music */
+.music-btn {
+  position:fixed; bottom:16px; left:50%;
+  transform:translateX(-50%); z-index:200;
+  background:none; border:1px solid var(--border);
+  color:var(--gold); font-family:'Raleway',sans-serif;
+  font-weight:200; font-size:0.6rem; letter-spacing:0.3em;
+  text-transform:uppercase; padding:6px 20px;
+  border-radius:2px; cursor:pointer;
+  opacity:0; animation:fade-up 0.8s ease forwards 38.5s;
+  transition:background 0.3s; white-space:nowrap;
+}
+.music-btn:hover { background:rgba(212,160,48,0.1); }
+
+.wave {
+  position:fixed; bottom:48px; left:50%;
+  transform:translateX(-50%);
+  display:flex; gap:4px; align-items:flex-end;
+  height:16px; opacity:0; transition:opacity 0.5s; z-index:200;
+}
+.wave.active { opacity:1; }
+.wave-bar { width:3px; background:var(--gold); border-radius:1px; opacity:0.7; }
+.wave-bar:nth-child(1){animation:wd 0.7s ease-in-out infinite 0.0s}
+.wave-bar:nth-child(2){animation:wd 0.9s ease-in-out infinite 0.1s}
+.wave-bar:nth-child(3){animation:wd 0.6s ease-in-out infinite 0.05s}
+.wave-bar:nth-child(4){animation:wd 0.8s ease-in-out infinite 0.2s}
+.wave-bar:nth-child(5){animation:wd 0.7s ease-in-out infinite 0.12s}
+@keyframes wd { 0%,100%{height:4px} 50%{height:17px} }
+
+@keyframes fade-up {
+  from{opacity:0;transform:translateY(10px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+@keyframes line-in {
+  from{opacity:0;transform:translateX(-20px)}
+  to  {opacity:1;transform:translateX(0)}
+}
+@keyframes punch-in {
+  0%{opacity:0;transform:translateX(-28px)}
+  60%{opacity:1;transform:translateX(3px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes hook-in {
+  from{opacity:0;transform:translateY(8px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+
+.sparkle-cur {
+  position:fixed; pointer-events:none; z-index:9998;
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(212,160,48,0.6); opacity:0;
+  transform:translate(-50%,-50%);
+}
+</style>
+</head>
+<body>
+
+<canvas id="cityCanvas"></canvas>
+<canvas id="goldCanvas"></canvas>
+<canvas id="gridCanvas"></canvas>
+<div class="mirror-line"></div>
+
+<a class="back-link" href="index.html">← Collection</a>
+
+<div class="wave" id="wave">
+  <div class="wave-bar" style="height:5px"></div>
+  <div class="wave-bar" style="height:12px"></div>
+  <div class="wave-bar" style="height:4px"></div>
+  <div class="wave-bar" style="height:14px"></div>
+  <div class="wave-bar" style="height:6px"></div>
+</div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♩ Play Music</button>
+
+<main class="poem-wrap">
+
+  <div class="opening">
+    <span class="poem-label">A Poem by</span>
+    <span class="poem-author">John Adiaka Lote</span>
+  </div>
+
+  <h1 class="poem-title">Roots</h1>
+  <p class="poem-subtitle">a spoken word poem</p>
+
+  <div class="stanza s1">
+    <span class="stanza-label">i. mirror</span>
+    <span class="line">Late nights talkin' to the mirror, <em>askin' who I am</em></span>
+    <span class="line">Concrete raised me where survival was the only plan</span>
+    <span class="line">I learned early: <strong>loyalty don't bend, it just stands</strong></span>
+    <span class="line">While the world kept switchin' like sand in your hands</span>
+  </div>
+
+  <div class="stanza s2">
+    <span class="stanza-label">ii. ramen nights</span>
+    <span class="line">Ramen nights and broken hope <em>stacked high on the stove</em></span>
+    <span class="line">Mama prayin' for relief while I prayed for growth</span>
+    <span class="line">Friends disappeared when the pressure started to show</span>
+    <span class="line gold">But a few stayed solid when I had nowhere to go</span>
+  </div>
+
+  <div class="stanza s3">
+    <span class="stanza-label">iii. the law</span>
+    <span class="line punch">Never look down on a man who stood by you</span>
+    <span class="line punch">Never forget what the mud tried to put you through</span>
+    <span class="line">Same hands that pulled you up when you was lost and confused</span>
+    <span class="line hook">A throne ain't worth it if it costs your roots</span>
+  </div>
+
+  <div class="stanza s4">
+    <span class="stanza-label">iv. fame</span>
+    <span class="line">Fame got a funny way of <em>turning love into trade</em></span>
+    <span class="line">Old friends turn distant when the money gets made</span>
+    <span class="line">Now everybody got advice like they carried the weight</span>
+    <span class="line gold">But where was that wisdom when we barely escaped?</span>
+  </div>
+
+  <div class="stanza s5">
+    <span class="stanza-label">v. brothers</span>
+    <span class="line">I seen brothers turn strangers over pride and ego</span>
+    <span class="line">Over paper and opinions, <em>over who's in control</em></span>
+    <span class="line">But I move with the lessons that the struggle engrained</span>
+    <span class="line punch">Real wealth is in the ones who still call your name</span>
+  </div>
+
+  <div class="stanza s6">
+    <span class="stanza-label">vi. the silent ones</span>
+    <span class="line">So I salute the silent ones who never asked for a thing</span>
+    <span class="line">Just believed in the vision <em>when I had nothing to bring</em></span>
+    <span class="line">'Cause loyalty ain't noise, it's the calm in the storm</span>
+    <span class="line hook">It's staying when the world tells you to move on</span>
+  </div>
+
+  <div class="stanza s7">
+    <span class="stanza-label">vii. reflection</span>
+    <span class="line">I had to check my reflection <em>when success hit my chest</em></span>
+    <span class="line">'Cause the higher that you climb, the easier you forget</span>
+    <span class="line">The crown gets heavy when you think it's just yours</span>
+    <span class="line gold">And the ground feels farther when you close every door</span>
+  </div>
+
+  <div class="stanza s8">
+    <span class="stanza-label">viii. the map</span>
+    <span class="line">So I carry my past like a map in my mind</span>
+    <span class="line">Every scar is a lesson <em>I refuse to rewind</em></span>
+    <span class="line">I don't measure my worth by what I can show</span>
+    <span class="line punch">I measure it by who I was when I had no glow</span>
+  </div>
+
+  <div class="stanza s9">
+    <span class="stanza-label">ix. the law returns</span>
+    <span class="line hook">If I rise, then we rise — that's the law that I keep</span>
+    <span class="line">Never trade real love for the highs or the cheap</span>
+    <span class="line">When they write my story, let it clearly be told</span>
+    <span class="line punch">I stayed true to my people, never sold my soul</span>
+  </div>
+
+  <div class="closing">
+    <span class="closing-line">And when the lights fade out and the noise disappears</span>
+    <span class="closing-line">I still see every face that <em>carried me here</em></span>
+    <span class="closing-line">Success without roots is a tree that will fall</span>
+    <span class="closing-line"><strong>Respect is the real wealth that outlives it all</strong></span>
+  </div>
+
+  <span class="end-mark">— never sold. never forgotten.</span>
+
+</main>
+
+<script>
+// ── CANVAS SETUP ─────────────────────────────────────
+const citC = document.getElementById('cityCanvas');
+const citX = citC.getContext('2d');
+const gldC = document.getElementById('goldCanvas');
+const gldX = gldC.getContext('2d');
+const grC  = document.getElementById('gridCanvas');
+const grX  = grC.getContext('2d');
+let W, H;
+function resize(){
+  [citC,gldC,grC].forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight;});
+  W=window.innerWidth; H=window.innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+// ── CITY SKYLINE — concrete silhouette ───────────────
+function drawCity(){
+  citX.clearRect(0,0,W,H);
+
+  // Night sky gradient
+  const sg=citX.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,'rgba(8,7,4,1)');
+  sg.addColorStop(0.5,'rgba(14,12,6,1)');
+  sg.addColorStop(0.75,'rgba(20,16,8,1)');
+  sg.addColorStop(1,'rgba(26,24,16,1)');
+  citX.fillStyle=sg; citX.fillRect(0,0,W,H);
+
+  // Buildings
+  const buildings=[
+    {x:0,    w:60,  h:0.45},
+    {x:55,   w:40,  h:0.55},
+    {x:90,   w:80,  h:0.35},
+    {x:165,  w:30,  h:0.60},
+    {x:190,  w:50,  h:0.42},
+    {x:235,  w:35,  h:0.65},
+    {x:265,  w:90,  h:0.40},
+    {x:350,  w:40,  h:0.58},
+    {x:385,  w:60,  h:0.38},
+    {x:440,  w:30,  h:0.52},
+    {x:465,  w:70,  h:0.45},
+    {x:530,  w:50,  h:0.62},
+    {x:575,  w:40,  h:0.48},
+    {x:610,  w:80,  h:0.36},
+    {x:685,  w:35,  h:0.55},
+    {x:715,  w:60,  h:0.42},
+    {x:770,  w:50,  h:0.50},
+  ];
+
+  buildings.forEach(b=>{
+    const bx=b.x/800*W;
+    const bw=b.w/800*W;
+    const bh=H*b.h;
+    const by=H-bh;
+
+    citX.fillStyle='rgba(18,16,10,0.95)';
+    citX.fillRect(bx,by,bw,bh);
+
+    // Windows — warm amber dots
+    const cols=Math.floor(bw/12);
+    const rows=Math.floor(bh/18);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        if(Math.random()>0.6){
+          const wx=bx+c*12+5;
+          const wy=by+r*18+6;
+          const lit=Math.random()>0.3;
+          citX.fillStyle=lit?'rgba(200,150,50,0.5)':'rgba(40,35,25,0.4)';
+          citX.fillRect(wx,wy,5,7);
+        }
+      }
+    }
+  });
+
+  // Street level
+  const sl=citX.createLinearGradient(0,H*0.88,0,H);
+  sl.addColorStop(0,'rgba(26,22,12,0.95)');
+  sl.addColorStop(1,'rgba(10,9,4,1)');
+  citX.fillStyle=sl; citX.fillRect(0,H*0.88,W,H*0.12);
+
+  // Street lights
+  for(let i=0;i<6;i++){
+    const lx=W*(0.1+i*0.16);
+    const ly=H*0.82;
+    citX.fillStyle='rgba(200,160,60,0.6)';
+    citX.beginPath(); citX.arc(lx,ly,3,0,Math.PI*2); citX.fill();
+    const lg=citX.createRadialGradient(lx,ly,0,lx,ly,40);
+    lg.addColorStop(0,'rgba(200,150,50,0.1)');
+    lg.addColorStop(1,'rgba(200,150,50,0)');
+    citX.fillStyle=lg;
+    citX.beginPath(); citX.arc(lx,ly,40,0,Math.PI*2); citX.fill();
+  }
+}
+drawCity();
+
+// ── GOLD PARTICLES — rising like embers / ambition ──
+const particles=[];
+for(let i=0;i<80;i++){
+  particles.push({
+    x:Math.random()*W,
+    y:H+Math.random()*H*0.3,
+    vx:(Math.random()-0.5)*0.5,
+    vy:-(Math.random()*0.8+0.3),
+    size:Math.random()*2+0.4,
+    life:Math.random(),
+    decay:Math.random()*0.004+0.001,
+    bright:Math.random()>0.3,
+  });
+}
+let gldT=0;
+function drawGold(){
+  gldX.clearRect(0,0,W,H);
+  gldT+=0.006;
+  particles.forEach((p,i)=>{
+    p.x+=p.vx+Math.sin(gldT+i*0.3)*0.2;
+    p.y+=p.vy;
+    p.life-=p.decay;
+    if(p.life<=0||p.y<-10){
+      particles[i]={...particles[i],
+        x:Math.random()*W,y:H*0.88+Math.random()*H*0.15,
+        life:0.7+Math.random()*0.3};
+    }
+    const a=p.life*0.5;
+    gldX.beginPath();
+    gldX.arc(p.x,p.y,p.size,0,Math.PI*2);
+    gldX.fillStyle=p.bright?`rgba(212,160,48,${a})`:`rgba(192,120,32,${a*0.6})`;
+    gldX.fill();
+  });
+  requestAnimationFrame(drawGold);
+}
+drawGold();
+
+// ── GRID — concrete texture ───────────────────────────
+function drawGrid(){
+  grX.clearRect(0,0,W,H);
+  const step=60;
+  grX.strokeStyle='rgba(212,160,48,0.03)';
+  grX.lineWidth=0.5;
+  for(let x=0;x<W;x+=step){
+    grX.beginPath(); grX.moveTo(x,0); grX.lineTo(x,H); grX.stroke();
+  }
+  for(let y=0;y<H;y+=step){
+    grX.beginPath(); grX.moveTo(0,y); grX.lineTo(W,y); grX.stroke();
+  }
+}
+drawGrid();
+
+// ── STAGGER ALL LINES ─────────────────────────────────
+const stanzaOrder=['.s1','.s2','.s3','.s4','.s5','.s6','.s7','.s8','.s9'];
+let delay=1.4;
+
+stanzaOrder.forEach((sel,si)=>{
+  // Label
+  const label=document.querySelector(`${sel} .stanza-label`);
+  if(label){
+    label.style.animation=`fade-up 0.6s ease forwards ${delay}s`;
+    delay+=0.2;
+  }
+  document.querySelectorAll(`${sel} .line`).forEach(line=>{
+    const isPunch=line.classList.contains('punch');
+    const isHook =line.classList.contains('hook');
+    const isGold =line.classList.contains('gold');
+    if(isPunch){
+      line.style.animation=`punch-in 0.8s cubic-bezier(0.16,1,0.3,1) forwards ${delay}s`;
+      delay+=0.32;
+    } else if(isHook){
+      line.style.animation=`hook-in 1s ease forwards ${delay}s`;
+      delay+=0.36;
+    } else {
+      line.style.animation=`line-in 0.75s ease forwards ${delay}s`;
+      delay+=0.26;
+    }
+  });
+  delay+=0.45;
+});
+
+// Closing lines
+document.querySelectorAll('.closing-line').forEach((l,i)=>{
+  l.style.animation=`hook-in 1.1s ease forwards ${delay}s`;
+  delay+=0.4;
+});
+
+// ── CURSOR ────────────────────────────────────────────
+const trail=[];
+for(let i=0;i<6;i++){
+  const s=document.createElement('div');
+  s.className='sparkle-cur'; document.body.appendChild(s);
+  trail.push({el:s,x:0,y:0});
+}
+let mx=-999,my=-999;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function curTick(){
+  trail.forEach((sp,i)=>{
+    const lag=(i+1)*0.12;
+    sp.x+=(mx-sp.x)*lag;sp.y+=(my-sp.y)*lag;
+    const d=Math.hypot(sp.x-mx,sp.y-my);
+    const sc=Math.max(0,1-d/65);
+    sp.el.style.left=sp.x+'px';sp.el.style.top=sp.y+'px';
+    sp.el.style.opacity=sc*(0.4-i*0.05);
+    sp.el.style.transform=`translate(-50%,-50%) scale(${sc})`;
+  });
+  requestAnimationFrame(curTick);
+})();
+
+// ── AUDIO — boom bap, minor pentatonic, soulful ──────
+let audioCtx=null,isPlaying=false,nodes=[],loopTO=null;
+
+// Deep, rhythmic, soul — like a heartbeat over concrete
+const melody=[
+  220, 0, 196, 220,
+  0, 246.94, 0, 220,
+  196, 0, 174.61, 196,
+  0, 220, 246.94, 0
+];
+const chords=[
+  [110,138.59,165],
+  [98, 123.47,146.83],
+  [110,138.59,165],
+  [103.83,130.81,155.56],
+];
+const tempo=0.50;
+
+function initAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+}
+function playNote(freq,t,dur,vol,type='sine'){
+  if(!freq)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1000;
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.04);
+  g.gain.exponentialRampToValueAtTime(vol*0.3,t+0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);nodes.push(o);
+}
+function playKick(t){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.setValueAtTime(180,t);
+  o.frequency.exponentialRampToValueAtTime(40,t+0.12);
+  g.gain.setValueAtTime(0.3,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+0.25);nodes.push(o);
+}
+function scheduleLoop(){
+  if(!isPlaying)return;
+  const now=audioCtx.currentTime;
+  melody.forEach((f,i)=>playNote(f,now+i*tempo,tempo*1.5,0.06));
+  chords.forEach((ch,i)=>ch.forEach(f=>playNote(f,now+i*4*tempo,4*tempo*1.1,0.015)));
+  // Kick on beats 1 and 3
+  for(let b=0;b<4;b++) playKick(now+b*4*tempo);
+  for(let b=0;b<4;b++) playKick(now+(b*4+2)*tempo);
+  loopTO=setTimeout(scheduleLoop,melody.length*tempo*1000-300);
+}
+function toggleMusic(){
+  initAudio();
+  const btn=document.getElementById('musicBtn'),wave=document.getElementById('wave');
+  if(!isPlaying){
+    isPlaying=true;btn.textContent='♩ Mute';wave.classList.add('active');
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    scheduleLoop();
+  } else {
+    isPlaying=false;btn.textContent='♩ Play Music';wave.classList.remove('active');
+    clearTimeout(loopTO);nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];
+  }
+}
+</script>
+</body>
+</html>

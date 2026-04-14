@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Still Here — John Adiaka Lote</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Barlow:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #04060a;
+  --ink:     #d8dce8;
+  --muted:   #5a6070;
+  --gold:    #d4a830;
+  --gold2:   #f0c850;
+  --blue:    #304878;
+  --sky:     #6090c0;
+  --green:   #386848;
+  --green2:  #60b870;
+  --white:   #f0f4ff;
+  --border:  rgba(212,168,48,0.2);
+  --noise:   rgba(180,40,40,0.7);
+}
+
+html, body { width:100%; height:100%; overflow-x:hidden; overflow-y:auto; }
+
+body {
+  background: var(--bg);
+  font-family: 'Barlow', sans-serif;
+  color: var(--ink);
+  position: relative;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── CANVASES ── */
+#earthCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#lightCanvas { position:fixed; inset:0; z-index:1; pointer-events:none; }
+#noiseCanvas { position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+/* ── NOISE TV — static flickers at top ── */
+.noise-tv {
+  position:fixed; top:0; left:0; right:0;
+  height:3px; z-index:5; pointer-events:none;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0%, transparent 8%,
+    rgba(180,40,40,0.6) 8%, rgba(180,40,40,0.6) 9%,
+    transparent 9%
+  );
+  animation:static-scroll 0.08s linear infinite;
+  opacity:0.5;
+}
+@keyframes static-scroll {
+  from{background-position:0 0}
+  to{background-position:100px 0}
+}
+
+/* ── BACK LINK ── */
+.back-link {
+  position:fixed; top:24px; left:24px; z-index:200;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.58rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--gold); text-decoration:none;
+  border:1px solid var(--border); padding:7px 16px; border-radius:2px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1s;
+  transition:background 0.3s;
+}
+.back-link:hover { background:rgba(212,168,48,0.08); }
+
+/* ── POEM LAYOUT ── */
+.poem-wrap {
+  position:relative; z-index:10;
+  max-width:700px; margin:0 auto;
+  padding:100px 36px 140px;
+}
+
+/* Header */
+.poem-meta {
+  margin-bottom:16px; opacity:0;
+  animation:fade-up 0.8s ease forwards 0.5s;
+  border-left:3px solid var(--gold);
+  padding-left:16px;
+}
+.poem-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--gold); display:block; margin-bottom:4px;
+}
+.poem-author { font-style:italic; font-size:0.82rem; color:var(--muted); }
+
+.poem-title {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(3rem,9vw,6rem); font-weight:400;
+  color:var(--white); margin-bottom:4px; line-height:0.92;
+  opacity:0; animation:slam-in 1.2s cubic-bezier(0.16,1,0.3,1) forwards 0.8s;
+  letter-spacing:-0.02em;
+}
+@keyframes slam-in {
+  0%{opacity:0;transform:translateY(40px) scale(0.94)}
+  60%{opacity:1;transform:translateY(-4px) scale(1.01)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.poem-subtitle {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.5em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:64px; margin-top:6px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1.2s;
+}
+
+/* ── INTRO BLOCK ── */
+.intro-block {
+  margin-bottom:3em;
+  padding:24px 28px;
+  border:1px solid rgba(212,168,48,0.15);
+  border-radius:2px;
+  background:rgba(212,168,48,0.03);
+  position:relative;
+}
+.intro-block::before {
+  content:'"';
+  position:absolute; top:-18px; left:20px;
+  font-family:'DM Serif Display',serif;
+  font-size:3rem; color:var(--gold); opacity:0.3;
+  line-height:1;
+}
+
+/* ── STANZAS ── */
+.stanza { margin-bottom:3em; position:relative; }
+.stanza-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.5rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--sky); display:block; margin-bottom:12px;
+  opacity:0;
+}
+
+/* ── CLOSING BLOCK ── */
+.closing-block {
+  margin-top:3em; padding:28px 28px;
+  border-top:1px solid rgba(212,168,48,0.2);
+  text-align:center;
+}
+
+/* ── LINES ── */
+.line {
+  display:block;
+  font-family:'Barlow',sans-serif;
+  font-size:clamp(1rem,2.2vw,1.15rem);
+  font-weight:300; line-height:1.88;
+  color:var(--ink); opacity:0;
+  transform:translateX(-18px);
+  transition:color 0.3s;
+}
+.line em     { font-style:italic; color:var(--gold); font-weight:400; }
+.line strong { color:var(--gold2); font-weight:500; font-style:normal; }
+.line.punch  {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.05rem,2.5vw,1.28rem);
+  color:var(--white); font-style:italic;
+  text-shadow:0 0 20px rgba(212,168,48,0.15);
+}
+.line.green  { color:var(--green2); font-weight:400; }
+.line.sky    { color:var(--sky); }
+.line.quiet  { color:var(--muted); font-style:italic; font-size:clamp(0.95rem,2vw,1.05rem); }
+.line.anthem {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.1rem,2.8vw,1.4rem);
+  color:var(--gold2); font-style:italic;
+  text-shadow:0 0 18px rgba(212,168,48,0.25);
+  border-left:3px solid rgba(212,168,48,0.4);
+  padding-left:16px; margin-left:-19px;
+}
+.line.closing {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1rem,2.6vw,1.25rem);
+  font-style:italic; color:var(--white);
+  text-shadow:0 0 16px rgba(240,200,80,0.15);
+  line-height:2;
+}
+.line.final {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.2rem,3.2vw,1.6rem);
+  font-style:italic; color:var(--gold2);
+  text-shadow:0 0 24px rgba(212,168,48,0.3);
+  margin-top:8px;
+}
+
+.line:hover {
+  color:var(--gold2);
+  transform:translateX(6px) !important;
+  transition:transform 0.2s, color 0.2s;
+}
+
+/* End */
+.end-mark {
+  display:block; margin-top:32px;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.6rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--green2); opacity:0;
+  animation:fade-up 1s ease forwards 52s;
+}
+
+/* Music */
+.music-btn {
+  position:fixed; bottom:16px; left:50%;
+  transform:translateX(-50%); z-index:200;
+  background:none; border:1px solid var(--border);
+  color:var(--gold); font-family:'Raleway',sans-serif;
+  font-weight:200; font-size:0.6rem; letter-spacing:0.3em;
+  text-transform:uppercase; padding:6px 20px;
+  border-radius:2px; cursor:pointer;
+  opacity:0; animation:fade-up 0.8s ease forwards 52.5s;
+  transition:background 0.3s; white-space:nowrap;
+}
+.music-btn:hover { background:rgba(212,168,48,0.1); }
+
+.wave {
+  position:fixed; bottom:48px; left:50%;
+  transform:translateX(-50%);
+  display:flex; gap:4px; align-items:flex-end;
+  height:16px; opacity:0; transition:opacity 0.5s; z-index:200;
+}
+.wave.active { opacity:1; }
+.wave-bar { width:3px; background:var(--gold); border-radius:1px; opacity:0.7; }
+.wave-bar:nth-child(1){animation:wd 0.8s ease-in-out infinite 0.0s}
+.wave-bar:nth-child(2){animation:wd 1.0s ease-in-out infinite 0.1s}
+.wave-bar:nth-child(3){animation:wd 0.7s ease-in-out infinite 0.05s}
+.wave-bar:nth-child(4){animation:wd 0.9s ease-in-out infinite 0.2s}
+.wave-bar:nth-child(5){animation:wd 0.75s ease-in-out infinite 0.12s}
+@keyframes wd { 0%,100%{height:4px} 50%{height:17px} }
+
+@keyframes fade-up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes line-in { from{opacity:0;transform:translateX(-18px)} to{opacity:1;transform:translateX(0)} }
+@keyframes punch-in { 0%{opacity:0;transform:translateX(-26px)} 60%{opacity:1;transform:translateX(3px)} 100%{opacity:1;transform:translateX(0)} }
+@keyframes anthem-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes glow-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+.sparkle-cur {
+  position:fixed; pointer-events:none; z-index:9998;
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(212,168,48,0.6); opacity:0;
+  transform:translate(-50%,-50%);
+}
+</style>
+</head>
+<body>
+
+<canvas id="earthCanvas"></canvas>
+<canvas id="lightCanvas"></canvas>
+<canvas id="noiseCanvas"></canvas>
+<div class="noise-tv"></div>
+
+<a class="back-link" href="index.html">← Collection</a>
+
+<div class="wave" id="wave">
+  <div class="wave-bar" style="height:5px"></div>
+  <div class="wave-bar" style="height:13px"></div>
+  <div class="wave-bar" style="height:4px"></div>
+  <div class="wave-bar" style="height:15px"></div>
+  <div class="wave-bar" style="height:6px"></div>
+</div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♩ Play Music</button>
+
+<main class="poem-wrap">
+
+  <div class="poem-meta">
+    <span class="poem-label">A Poem by</span>
+    <span class="poem-author">John Adiaka Lote</span>
+  </div>
+
+  <h1 class="poem-title">Still Here</h1>
+  <p class="poem-subtitle">a spoken word anthem</p>
+
+  <!-- Intro -->
+  <div class="intro-block stanza s0">
+    <span class="line quiet">They say the world is burning 'cause fear sells faster than truth.</span>
+    <span class="line quiet">But turn down the noise for a second —</span>
+    <span class="line green">You'll hear kindness breathing.</span>
+    <span class="line green">You'll see light moving quietly.</span>
+    <span class="line punch">Good things still happening… even when nobody's talking.</span>
+  </div>
+
+  <!-- Verse 1 -->
+  <div class="stanza s1">
+    <span class="stanza-label">i. still growing</span>
+    <span class="line">Good things still grow in the cracks of the pavement,</span>
+    <span class="line green">Love still loud though the headlines blatant.</span>
+    <span class="line">They push fear, push lies, push division,</span>
+    <span class="line anthem">But hope move silent, sharper than precision.</span>
+    <span class="line">Still good people, still good deeds,</span>
+    <span class="line punch">Still a beautiful world if you lift your eyes and see.</span>
+    <span class="line quiet">Yeah, they won't tell you this on the evening news,</span>
+    <span class="line anthem">But the truth still living in me and you.</span>
+  </div>
+
+  <!-- Verse 2 -->
+  <div class="stanza s2">
+    <span class="stanza-label">ii. what cameras miss</span>
+    <span class="line">They focus cameras on the chaos, loop it on repeat,</span>
+    <span class="line green">While a stranger buys a meal for somebody on the street.</span>
+    <span class="line green">While mothers raise kings in apartments with leaks,</span>
+    <span class="line green">While fathers work nights just to keep food to eat.</span>
+    <span class="line">They sell panic like it's fashion, dress it up as fact,</span>
+    <span class="line anthem">But peace don't scream — it just quietly acts.</span>
+    <span class="line">I seen love cross borders they said couldn't bend,</span>
+    <span class="line punch">I seen enemies talk and decide to be friends.</span>
+    <span class="line">There's a child learning hope from a beat-up book,</span>
+    <span class="line">There's a healer doing good where nobody look.</span>
+    <span class="line quiet">Yeah the world heavy, I ain't saying it's light,</span>
+    <span class="line anthem">But don't confuse the darkness for the absence of light.</span>
+  </div>
+
+  <!-- Verse 3 -->
+  <div class="stanza s3">
+    <span class="stanza-label">iii. proof</span>
+    <span class="line">They got agendas, narratives ready to spin,</span>
+    <span class="line quiet">Keep us scared of each other, never looking within.</span>
+    <span class="line">If we busy with rumors, we won't build bridges,</span>
+    <span class="line">If we drowning in fear, we won't see the riches.</span>
+    <span class="line green">But I see hands reaching out after storms hit land,</span>
+    <span class="line green">I see prayers in silence, no hashtag planned.</span>
+    <span class="line green">I see artists healing pain with a mic and a pen,</span>
+    <span class="line punch">I see souls choosing love time and time again.</span>
+    <span class="line">They say humanity lost, say we past repair,</span>
+    <span class="line anthem">But I see proof every day walking past despair.</span>
+    <span class="line">It's in the smile of a stranger, the help with no name,</span>
+    <span class="line green">In the ones doing good, not chasing the fame.</span>
+  </div>
+
+  <!-- Verse 4 -->
+  <div class="stanza s4">
+    <span class="stanza-label">iv. the planet speaks</span>
+    <span class="line sky">This planet still home, still blue and alive,</span>
+    <span class="line sky">Still mountains that teach us how to rise.</span>
+    <span class="line sky">Still oceans reminding us depth ain't a threat,</span>
+    <span class="line anthem">Still sunsets saying "don't quit yet."</span>
+    <span class="line">We ain't blind, we just overloaded with noise,</span>
+    <span class="line punch">Truth don't shout — it speaks calm to the poised.</span>
+    <span class="line green">Every act of love is rebellion today,</span>
+    <span class="line anthem">Every time you choose hope, you lighting the way.</span>
+    <span class="line">So guard your mind, protect what you feed it,</span>
+    <span class="line punch">Fear is contagious but courage undefeated.</span>
+    <span class="line strong">We the proof, we the pulse, we the future they doubt,</span>
+    <span class="line anthem">If they profit from fear — then we profit from love, no doubt.</span>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing-block stanza s5">
+    <span class="stanza-label" style="text-align:center;margin-left:auto;display:block">so remember…</span>
+    <span class="line closing">Even when the screens scream disaster,</span>
+    <span class="line closing green">Life still whispers beauty.</span>
+    <span class="line closing">Good people still exist.</span>
+    <span class="line closing green">Good deeds still matter.</span>
+    <span class="line closing">This world — still a beautiful place to call home.</span>
+    <span class="line closing sky">Stay awake. Stay kind. Stay hopeful.</span>
+    <span class="line final">Yeah… <em>we're still here.</em></span>
+  </div>
+
+  <span class="end-mark">— the world is still beautiful.</span>
+
+</main>
+
+<script>
+// ── CANVAS SETUP ─────────────────────────────────────
+const eC = document.getElementById('earthCanvas');
+const eX = eC.getContext('2d');
+const lC = document.getElementById('lightCanvas');
+const lX = lC.getContext('2d');
+const nC = document.getElementById('noiseCanvas');
+const nX = nC.getContext('2d');
+let W, H;
+function resize(){
+  [eC,lC,nC].forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight;});
+  W=window.innerWidth; H=window.innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+// ── EARTH — globe slowly rotating ────────────────────
+let eT=0;
+function drawEarth(){
+  eT+=0.002;
+  eX.clearRect(0,0,W,H);
+
+  // Deep space bg
+  const sg=eX.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,'rgba(4,6,10,1)');
+  sg.addColorStop(1,'rgba(8,12,20,1)');
+  eX.fillStyle=sg; eX.fillRect(0,0,W,H);
+
+  // Earth glow — bottom right
+  const cx=W*0.82, cy=H*0.7;
+  const er=Math.min(W,H)*0.32;
+
+  // Atmosphere glow
+  const ag=eX.createRadialGradient(cx,cy,er*0.7,cx,cy,er*1.3);
+  ag.addColorStop(0,'rgba(48,72,120,0)');
+  ag.addColorStop(0.7,'rgba(48,72,120,0.08)');
+  ag.addColorStop(1,'rgba(96,144,192,0.04)');
+  eX.fillStyle=ag;
+  eX.beginPath(); eX.arc(cx,cy,er*1.3,0,Math.PI*2); eX.fill();
+
+  // Ocean base
+  const og=eX.createRadialGradient(cx-er*0.2,cy-er*0.1,0,cx,cy,er);
+  og.addColorStop(0,'rgba(48,96,160,0.35)');
+  og.addColorStop(0.6,'rgba(24,60,110,0.3)');
+  og.addColorStop(1,'rgba(12,30,60,0.25)');
+  eX.fillStyle=og;
+  eX.beginPath(); eX.arc(cx,cy,er,0,Math.PI*2); eX.fill();
+
+  // Landmasses — shifting with rotation
+  const landShapes=[
+    {ox:-0.2,oy:-0.15,rx:0.35,ry:0.28,rot:0.3},
+    {ox:0.1, oy:0.1, rx:0.28,ry:0.22,rot:-0.2},
+    {ox:-0.1,oy:0.25,rx:0.18,ry:0.14,rot:0.5},
+    {ox:0.3, oy:-0.2,rx:0.15,ry:0.20,rot:0.1},
+  ];
+  landShapes.forEach((l,i)=>{
+    const lx=cx+er*(l.ox+Math.sin(eT+i*1.2)*0.05);
+    const ly=cy+er*l.oy;
+    eX.save();
+    eX.translate(lx,ly);
+    eX.rotate(l.rot+eT*0.3);
+    eX.beginPath();
+    eX.ellipse(0,0,er*l.rx,er*l.ry,0,0,Math.PI*2);
+    eX.fillStyle=`rgba(56,104,72,${0.2+Math.sin(eT*0.5+i)*0.04})`;
+    eX.fill();
+    eX.restore();
+  });
+
+  // Night side shadow
+  const ns=eX.createRadialGradient(cx+er*0.4,cy,0,cx,cy,er);
+  ns.addColorStop(0,'rgba(4,6,10,0)');
+  ns.addColorStop(0.5,'rgba(4,6,10,0.2)');
+  ns.addColorStop(0.8,'rgba(4,6,10,0.6)');
+  ns.addColorStop(1,'rgba(4,6,10,0)');
+  eX.fillStyle=ns;
+  eX.beginPath(); eX.arc(cx,cy,er,0,Math.PI*2); eX.fill();
+
+  // City lights on night side
+  for(let i=0;i<20;i++){
+    const angle=((i*137.5)%360)*Math.PI/180+eT*0.3;
+    const dist=er*(0.4+Math.random()*0.4);
+    const lx2=cx+Math.cos(angle)*dist*0.8;
+    const ly2=cy+Math.sin(angle)*dist*0.5;
+    const a=0.3+Math.sin(eT*2+i)*0.15;
+    eX.fillStyle=`rgba(212,168,48,${a*0.3})`;
+    eX.beginPath(); eX.arc(lx2,ly2,1.2,0,Math.PI*2); eX.fill();
+  }
+
+  // Stars
+  for(let i=0;i<60;i++){
+    const sx=((i*173.3+eT*5)%W);
+    const sy=((i*97.7)%(H*0.8));
+    const sa=0.2+Math.sin(eT*1.5+i)*0.15;
+    eX.fillStyle=`rgba(220,228,248,${sa})`;
+    eX.beginPath(); eX.arc(sx,sy,0.8,0,Math.PI*2); eX.fill();
+  }
+
+  requestAnimationFrame(drawEarth);
+}
+drawEarth();
+
+// ── LIGHT PARTICLES — hope rising ─────────────────────
+const lights=[];
+for(let i=0;i<80;i++){
+  lights.push({
+    x:Math.random()*W,
+    y:H+Math.random()*H*0.3,
+    vx:(Math.random()-0.5)*0.4,
+    vy:-(Math.random()*0.9+0.3),
+    size:Math.random()*2.5+0.4,
+    life:Math.random(),
+    decay:Math.random()*0.004+0.001,
+    type:Math.floor(Math.random()*3),
+  });
+}
+function drawLights(){
+  lX.clearRect(0,0,W,H);
+  lights.forEach((p,i)=>{
+    p.x+=p.vx+Math.sin(eT*0.8+i*0.4)*0.2;
+    p.y+=p.vy; p.life-=p.decay;
+    if(p.life<=0||p.y<-10){
+      lights[i]={...lights[i],
+        x:Math.random()*W,
+        y:H*0.9+Math.random()*H*0.15,
+        life:0.6+Math.random()*0.4};
+    }
+    const a=p.life*0.55;
+    const colors=['rgba(212,168,48,','rgba(96,184,112,','rgba(96,144,192,'];
+    lX.beginPath();
+    lX.arc(p.x,p.y,p.size,0,Math.PI*2);
+    lX.fillStyle=colors[p.type]+a+')';
+    lX.fill();
+  });
+  requestAnimationFrame(drawLights);
+}
+drawLights();
+
+// ── NOISE STATIC — fades as hope grows ───────────────
+let noiseAlpha=0.12;
+let noiseFrame=0;
+function drawNoise(){
+  nX.clearRect(0,0,W,H);
+  noiseFrame++;
+  // Noise fades over time as poem progresses
+  if(noiseAlpha>0.01) noiseAlpha-=0.00008;
+
+  // Horizontal scan lines — TV static effect
+  for(let y=0;y<H;y+=4){
+    if(Math.random()>0.85){
+      const w=Math.random()*W*0.3;
+      const x=Math.random()*W;
+      nX.fillStyle=`rgba(180,40,40,${noiseAlpha*Math.random()})`;
+      nX.fillRect(x,y,w,1.5);
+    }
+  }
+  requestAnimationFrame(drawNoise);
+}
+drawNoise();
+
+// ── STAGGER ALL LINES ─────────────────────────────────
+const stanzaMap=[
+  {sel:'.s0', gap:0.28},
+  {sel:'.s1', gap:0.24},
+  {sel:'.s2', gap:0.22},
+  {sel:'.s3', gap:0.22},
+  {sel:'.s4', gap:0.22},
+  {sel:'.s5', gap:0.32},
+];
+let delay=1.5;
+stanzaMap.forEach(({sel,gap})=>{
+  const label=document.querySelector(`${sel} .stanza-label`);
+  if(label){ label.style.animation=`fade-up 0.6s ease forwards ${delay}s`; delay+=0.2; }
+  document.querySelectorAll(`${sel} .line`).forEach(line=>{
+    const isPunch =line.classList.contains('punch');
+    const isAnthem=line.classList.contains('anthem');
+    const isFinal =line.classList.contains('final');
+    if(isFinal){
+      line.style.animation=`glow-in 1.4s ease forwards ${delay}s`;
+      delay+=0.5;
+    } else if(isAnthem){
+      line.style.animation=`anthem-in 1s ease forwards ${delay}s`;
+      delay+=0.34;
+    } else if(isPunch){
+      line.style.animation=`punch-in 0.85s cubic-bezier(0.16,1,0.3,1) forwards ${delay}s`;
+      delay+=0.32;
+    } else {
+      line.style.animation=`line-in 0.75s ease forwards ${delay}s`;
+      delay+=gap;
+    }
+  });
+  delay+=0.5;
+});
+
+// ── CURSOR ────────────────────────────────────────────
+const trail=[];
+for(let i=0;i<6;i++){
+  const s=document.createElement('div');
+  s.className='sparkle-cur'; document.body.appendChild(s);
+  trail.push({el:s,x:0,y:0});
+}
+let mx=-999,my=-999;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function curTick(){
+  trail.forEach((sp,i)=>{
+    const lag=(i+1)*0.12;
+    sp.x+=(mx-sp.x)*lag;sp.y+=(my-sp.y)*lag;
+    const d=Math.hypot(sp.x-mx,sp.y-my);
+    const sc=Math.max(0,1-d/65);
+    sp.el.style.left=sp.x+'px';sp.el.style.top=sp.y+'px';
+    sp.el.style.opacity=sc*(0.4-i*0.05);
+    sp.el.style.transform=`translate(-50%,-50%) scale(${sc})`;
+  });
+  requestAnimationFrame(curTick);
+})();
+
+// ── AUDIO — soulful, uplifting, hopeful ──────────────
+let audioCtx=null,isPlaying=false,nodes=[],loopTO=null;
+
+// Ascending, hopeful — major pentatonic, gospel feel
+const melody=[
+  261.63, 293.66, 329.63, 392,
+  0, 349.23, 329.63, 0,
+  392, 440, 392, 349.23,
+  329.63, 0, 293.66, 329.63
+];
+const chords=[
+  [130.81,164.81,196],
+  [146.83,185,220],
+  [130.81,164.81,196],
+  [164.81,196,246.94],
+];
+const tempo=0.52;
+
+function initAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+}
+function playNote(freq,t,dur,vol){
+  if(!freq)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1400;
+  o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.05);
+  g.gain.exponentialRampToValueAtTime(vol*0.35,t+0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);nodes.push(o);
+}
+function playKick(t,vol=0.18){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.setValueAtTime(160,t);
+  o.frequency.exponentialRampToValueAtTime(40,t+0.1);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+0.2);nodes.push(o);
+}
+function scheduleLoop(){
+  if(!isPlaying)return;
+  const now=audioCtx.currentTime;
+  melody.forEach((f,i)=>playNote(f,now+i*tempo,tempo*1.7,0.065));
+  chords.forEach((ch,i)=>ch.forEach(f=>playNote(f,now+i*4*tempo,4*tempo*1.2,0.016)));
+  // Steady pulse on 1 and 3
+  for(let b=0;b<4;b++) playKick(now+b*4*tempo,0.15);
+  loopTO=setTimeout(scheduleLoop,melody.length*tempo*1000-300);
+}
+function toggleMusic(){
+  initAudio();
+  const btn=document.getElementById('musicBtn'),wave=document.getElementById('wave');
+  if(!isPlaying){
+    isPlaying=true;btn.textContent='♩ Mute';wave.classList.add('active');
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    scheduleLoop();
+  } else {
+    isPlaying=false;btn.textContent='♩ Play Music';wave.classList.remove('active');
+    clearTimeout(loopTO);nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];
+  }
+}
+</script>
+</body>
+</html>

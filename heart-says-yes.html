@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart Says Yes — John Adiaka Lote</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400&family=Raleway:wght@200;300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #08040a;
+  --rose:    #9a2040;
+  --rose2:   #c84060;
+  --rose3:   #e8809a;
+  --gold:    #c0904a;
+  --silver:  #c0b8c8;
+  --cream:   #f0e8f0;
+  --muted:   #806070;
+  --border:  rgba(200,64,96,0.2);
+  --apple:   #c03020;
+}
+
+html, body { width:100%; height:100%; overflow-x:hidden; overflow-y:auto; }
+
+body {
+  background: var(--bg);
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--cream);
+  position: relative;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── CANVASES ── */
+#bgCanvas    { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#petalCanvas { position:fixed; inset:0; z-index:1; pointer-events:none; }
+#appleCanvas { position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+/* ── HEARTBEAT LINE ── */
+.heartbeat-wrap {
+  position:fixed; top:0; left:0; right:0;
+  height:2px; z-index:5; pointer-events:none;
+  overflow:hidden;
+}
+.heartbeat-line {
+  height:100%; width:200%;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0%, transparent 20%,
+    var(--rose2) 20%, var(--rose2) 21%,
+    transparent 21%, transparent 25%,
+    var(--rose2) 25%, var(--rose2) 25.5%,
+    transparent 25.5%
+  );
+  animation: hb-scroll 3s linear infinite;
+  opacity:0.4;
+}
+@keyframes hb-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── BACK LINK ── */
+.back-link {
+  position:fixed; top:24px; left:24px; z-index:200;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.58rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--rose3); text-decoration:none;
+  border:1px solid var(--border); padding:7px 16px; border-radius:20px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1s;
+  transition:background 0.3s;
+}
+.back-link:hover { background:rgba(200,64,96,0.08); }
+
+/* ── POEM ── */
+.poem-wrap {
+  position:relative; z-index:10;
+  max-width:560px; margin:0 auto;
+  padding:90px 32px 130px;
+  text-align:center;
+}
+
+.poem-meta {
+  margin-bottom:12px; opacity:0;
+  animation:fade-up 0.8s ease forwards 0.5s;
+}
+.poem-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--rose3); display:block; margin-bottom:4px;
+}
+.poem-author { font-style:italic; font-size:0.82rem; color:var(--muted); }
+
+.poem-title {
+  font-family:'Cinzel',serif;
+  font-size:clamp(1.8rem,6vw,3rem); font-weight:400;
+  color:var(--cream); margin-bottom:6px; line-height:1.1;
+  opacity:0; animation:title-pulse 1.6s ease forwards 0.8s;
+  letter-spacing:0.08em;
+}
+@keyframes title-pulse {
+  0%  { opacity:0; transform:scale(0.95); }
+  60% { opacity:1; transform:scale(1.02); }
+  100%{ opacity:1; transform:scale(1); }
+}
+.poem-subtitle {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.45em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:52px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1.1s;
+}
+
+/* Stanzas */
+.stanza { margin-bottom:2em; }
+
+/* Chorus — special treatment */
+.stanza.chorus {
+  position:relative; margin:2.2em 0;
+  padding:18px 24px;
+  border:1px solid rgba(200,64,96,0.15);
+  border-radius:2px;
+  background:rgba(154,32,64,0.06);
+}
+.stanza.chorus::before {
+  content:'♥';
+  position:absolute; top:-12px; left:50%;
+  transform:translateX(-50%);
+  font-size:1rem; color:var(--rose2);
+  background:var(--bg); padding:0 8px;
+  animation:heart-beat 1.4s ease-in-out infinite;
+}
+@keyframes heart-beat {
+  0%,100%{transform:translateX(-50%) scale(1)}
+  30%{transform:translateX(-50%) scale(1.3)}
+  60%{transform:translateX(-50%) scale(0.9)}
+}
+
+/* Lines */
+.line {
+  display:block;
+  font-size:clamp(0.95rem,2.2vw,1.15rem);
+  font-weight:300; line-height:1.95;
+  color:var(--cream); opacity:0;
+  transform:translateY(10px);
+  font-style:italic;
+  transition:color 0.3s;
+}
+.line em     { font-style:normal; color:var(--rose3); }
+.line strong { font-style:normal; color:var(--gold); font-weight:400; }
+.line.chorus-line {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,2.5vw,1.25rem);
+  color:var(--rose3); font-style:italic;
+  text-shadow:0 0 16px rgba(200,64,96,0.3);
+}
+.line.chorus-key {
+  font-family:'Cinzel',serif; font-style:normal;
+  font-size:clamp(1.05rem,2.7vw,1.3rem);
+  color:var(--cream); letter-spacing:0.06em;
+  text-shadow:0 0 20px rgba(232,128,154,0.3);
+}
+
+.line:hover {
+  color:var(--rose3);
+  transform:scale(1.01) !important;
+  transition:transform 0.3s, color 0.3s;
+}
+
+/* The apple — SVG accent */
+.apple-accent {
+  position:fixed; right:5%; top:50%;
+  transform:translateY(-50%);
+  z-index:3; pointer-events:none;
+  opacity:0; animation:apple-appear 1.5s ease forwards 6s;
+}
+@keyframes apple-appear {
+  from{opacity:0;transform:translateY(-50%) translateX(20px)}
+  to  {opacity:1;transform:translateY(-50%) translateX(0)}
+}
+.apple-svg { width:70px; animation:apple-sway 5s ease-in-out infinite; }
+@keyframes apple-sway {
+  0%,100%{transform:rotate(-3deg)}
+  50%{transform:rotate(3deg)}
+}
+
+/* End */
+.end-sym {
+  display:block; text-align:center;
+  font-size:1.2rem; color:var(--rose2);
+  margin-top:28px; opacity:0;
+  animation:fade-up 1s ease forwards 20s;
+  text-shadow:0 0 16px rgba(200,64,96,0.5);
+}
+
+/* Music */
+.music-btn {
+  position:fixed; bottom:16px; left:50%;
+  transform:translateX(-50%); z-index:200;
+  background:none; border:1px solid var(--border);
+  color:var(--rose3); font-family:'Raleway',sans-serif;
+  font-weight:200; font-size:0.6rem; letter-spacing:0.3em;
+  text-transform:uppercase; padding:6px 20px;
+  border-radius:20px; cursor:pointer;
+  opacity:0; animation:fade-up 0.8s ease forwards 20.5s;
+  transition:background 0.3s; white-space:nowrap;
+}
+.music-btn:hover { background:rgba(200,64,96,0.1); }
+
+.wave {
+  position:fixed; bottom:48px; left:50%;
+  transform:translateX(-50%);
+  display:flex; gap:4px; align-items:flex-end;
+  height:16px; opacity:0; transition:opacity 0.5s; z-index:200;
+}
+.wave.active { opacity:1; }
+.wave-bar { width:3px; background:var(--rose2); border-radius:2px; opacity:0.6; }
+.wave-bar:nth-child(1){animation:wd 0.9s ease-in-out infinite 0.0s}
+.wave-bar:nth-child(2){animation:wd 1.1s ease-in-out infinite 0.2s}
+.wave-bar:nth-child(3){animation:wd 0.8s ease-in-out infinite 0.1s}
+.wave-bar:nth-child(4){animation:wd 1.0s ease-in-out infinite 0.25s}
+.wave-bar:nth-child(5){animation:wd 0.85s ease-in-out infinite 0.15s}
+@keyframes wd { 0%,100%{height:4px} 50%{height:15px} }
+
+@keyframes fade-up {
+  from{opacity:0;transform:translateY(12px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+
+.sparkle-cur {
+  position:fixed; pointer-events:none; z-index:9998;
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(200,64,96,0.6); opacity:0;
+  transform:translate(-50%,-50%);
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="petalCanvas"></canvas>
+<canvas id="appleCanvas"></canvas>
+
+<!-- Heartbeat top line -->
+<div class="heartbeat-wrap"><div class="heartbeat-line"></div></div>
+
+<!-- Apple accent -->
+<div class="apple-accent">
+  <svg class="apple-svg" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="ag" cx="40%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#e05050"/>
+        <stop offset="60%" stop-color="#a02020"/>
+        <stop offset="100%" stop-color="#601010"/>
+      </radialGradient>
+    </defs>
+    <!-- Stem -->
+    <path d="M42 8 Q48 0 52 4" stroke="#4a2a0a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <!-- Leaf -->
+    <path d="M44 8 Q52 4 54 12 Q48 14 44 8Z" fill="#2a5a1a" opacity="0.8"/>
+    <!-- Apple body -->
+    <path d="M40 14 C20 14 12 28 12 44 C12 66 24 88 40 88 C56 88 68 66 68 44 C68 28 60 14 40 14Z"
+      fill="url(#ag)" opacity="0.85"/>
+    <!-- Shine -->
+    <ellipse cx="30" cy="30" rx="8" ry="6" fill="rgba(255,255,255,0.15)" transform="rotate(-20 30 30)"/>
+    <!-- Moon reflection -->
+    <ellipse cx="40" cy="50" rx="18" ry="6" fill="rgba(200,180,220,0.08)"/>
+  </svg>
+</div>
+
+<a class="back-link" href="index.html">← Collection</a>
+
+<div class="wave" id="wave">
+  <div class="wave-bar" style="height:5px"></div>
+  <div class="wave-bar" style="height:10px"></div>
+  <div class="wave-bar" style="height:4px"></div>
+  <div class="wave-bar" style="height:12px"></div>
+  <div class="wave-bar" style="height:6px"></div>
+</div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♩ Play Music</button>
+
+<main class="poem-wrap">
+
+  <div class="poem-meta">
+    <span class="poem-label">A Poem by</span>
+    <span class="poem-author">John Adiaka Lote</span>
+  </div>
+
+  <h1 class="poem-title">Heart Says Yes</h1>
+  <p class="poem-subtitle">a temptation</p>
+
+  <!-- Stanza 1 -->
+  <div class="stanza s1">
+    <span class="line">Whispers drift so soft and low,</span>
+    <span class="line">A quiet, <em>tempting kind of show,</em></span>
+    <span class="line">Of all the things that could be mine,</span>
+    <span class="line"><strong>A fragile dream, a subtle sign.</strong></span>
+  </div>
+
+  <!-- Stanza 2 — prechorus -->
+  <div class="stanza s2">
+    <span class="line">My restless mind begins to play,</span>
+    <span class="line">It calls your name, <em>won't fade away.</em></span>
+  </div>
+
+  <!-- Chorus 1 -->
+  <div class="stanza chorus c1">
+    <span class="line chorus-key">My heart says yes —</span>
+    <span class="line chorus-line">Oh yes, it knows,</span>
+    <span class="line chorus-line">Where danger sleeps, <em>that's where it goes.</em></span>
+    <span class="line chorus-line">Trouble starts, I must confess,</span>
+    <span class="line chorus-key">The moment that my heart says yes.</span>
+  </div>
+
+  <!-- Stanza 3 -->
+  <div class="stanza s3">
+    <span class="line">The apple gleams with <em>silver light,</em></span>
+    <span class="line">It shimmers in the hush of night,</span>
+    <span class="line"><strong>A sweetness laced with hidden gloom,</strong></span>
+    <span class="line">A silent step toward my own doom.</span>
+  </div>
+
+  <!-- Bridge -->
+  <div class="stanza s4">
+    <span class="line">No hand but mine could lead me here,</span>
+    <span class="line">No distant voice, <em>no whispered fear,</em></span>
+    <span class="line">It was my call, my wild descent,</span>
+    <span class="line"><strong>I watched myself — and never bent.</strong></span>
+  </div>
+
+  <!-- Chorus 2 -->
+  <div class="stanza chorus c2">
+    <span class="line chorus-key">My heart says yes —</span>
+    <span class="line chorus-line">Oh yes, it knows,</span>
+    <span class="line chorus-line">Where danger sleeps, <em>that's where it goes.</em></span>
+    <span class="line chorus-line">Trouble starts, I must confess,</span>
+    <span class="line chorus-key">The moment that my heart says yes.</span>
+  </div>
+
+  <span class="end-sym">♥</span>
+
+</main>
+
+<script>
+// ── CANVAS SETUP ──────────────────────────────────────
+const bgC  = document.getElementById('bgCanvas');
+const bgX  = bgC.getContext('2d');
+const petC = document.getElementById('petalCanvas');
+const petX = petC.getContext('2d');
+const apC  = document.getElementById('appleCanvas');
+const apX  = apC.getContext('2d');
+let W, H;
+function resize() {
+  [bgC,petC,apC].forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight;});
+  W=window.innerWidth; H=window.innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+// ── BACKGROUND — dark rose pulse ─────────────────────
+let bgT=0;
+function drawBG() {
+  bgT+=0.005;
+  bgX.clearRect(0,0,W,H);
+  const pulse=0.5+Math.sin(bgT)*0.5;
+
+  // Heartbeat glow centre
+  const cx=W/2, cy=H*0.4;
+  const g=bgX.createRadialGradient(cx,cy,0,cx,cy,H*0.5);
+  g.addColorStop(0,`rgba(100,20,40,${0.18+pulse*0.06})`);
+  g.addColorStop(0.5,`rgba(30,8,16,0.6)`);
+  g.addColorStop(1,'rgba(8,4,10,0)');
+  bgX.fillStyle=g;
+  bgX.fillRect(0,0,W,H);
+
+  // Moon glow — top right
+  const mg=bgX.createRadialGradient(W*0.78,H*0.12,0,W*0.78,H*0.12,120);
+  mg.addColorStop(0,`rgba(192,176,210,${0.06+pulse*0.02})`);
+  mg.addColorStop(1,'rgba(192,176,210,0)');
+  bgX.fillStyle=mg;
+  bgX.fillRect(0,0,W,H);
+
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// ── ROSE PETALS ───────────────────────────────────────
+const petals=[];
+for(let i=0;i<28;i++){
+  petals.push({
+    x:Math.random()*W,
+    y:Math.random()*H-H,
+    vx:(Math.random()-0.5)*0.5,
+    vy:Math.random()*0.6+0.2,
+    rot:Math.random()*Math.PI*2,
+    rotV:(Math.random()-0.5)*0.02,
+    size:Math.random()*10+5,
+    alpha:Math.random()*0.3+0.08,
+    phase:Math.random()*Math.PI*2,
+  });
+}
+let petT=0;
+function drawPetals(){
+  petX.clearRect(0,0,W,H);
+  petT+=0.008;
+  petals.forEach((p,i)=>{
+    p.x+=p.vx+Math.sin(petT+p.phase)*0.3;
+    p.y+=p.vy;
+    p.rot+=p.rotV;
+    if(p.y>H+20){p.y=-20;p.x=Math.random()*W;}
+
+    petX.save();
+    petX.translate(p.x,p.y);
+    petX.rotate(p.rot);
+    // Rose petal shape
+    petX.beginPath();
+    petX.ellipse(0,0,p.size*0.5,p.size,0,0,Math.PI*2);
+    petX.fillStyle=`rgba(${180+Math.floor(Math.random()*20)},${40+Math.floor(Math.random()*20)},${60+Math.floor(Math.random()*20)},${p.alpha})`;
+    petX.fill();
+    petX.restore();
+  });
+  requestAnimationFrame(drawPetals);
+}
+drawPetals();
+
+// ── MOONLIT APPLE on canvas (subtle background) ───────
+let apT=0;
+function drawApple(){
+  apX.clearRect(0,0,W,H);
+  apT+=0.004;
+  // Moon
+  const mx=W*0.78, my=H*0.12;
+  const mAlpha=0.12+Math.sin(apT)*0.03;
+  apX.beginPath();
+  apX.arc(mx,my,40,0,Math.PI*2);
+  apX.fillStyle=`rgba(220,210,240,${mAlpha})`;
+  apX.fill();
+  // Moon glow ring
+  apX.beginPath();
+  apX.arc(mx,my,55,0,Math.PI*2);
+  apX.strokeStyle=`rgba(200,185,220,${mAlpha*0.4})`;
+  apX.lineWidth=1;
+  apX.stroke();
+
+  requestAnimationFrame(drawApple);
+}
+drawApple();
+
+// ── STAGGER LINES ─────────────────────────────────────
+const stanzaOrder = ['.s1','.s2','.c1','.s3','.s4','.c2'];
+let delay = 1.4;
+stanzaOrder.forEach(sel => {
+  document.querySelectorAll(`${sel} .line`).forEach(line => {
+    const isChorus = line.classList.contains('chorus-key');
+    const inc = isChorus ? 0.35 : 0.28;
+    if(isChorus) {
+      line.style.animation=`title-pulse 1s ease forwards ${delay}s`;
+    } else {
+      line.style.animation=`fade-up 0.85s ease forwards ${delay}s`;
+    }
+    delay+=inc;
+  });
+  delay+=0.3; // gap between stanzas
+});
+
+// ── CURSOR ────────────────────────────────────────────
+const trail=[];
+for(let i=0;i<7;i++){
+  const s=document.createElement('div');
+  s.className='sparkle-cur';document.body.appendChild(s);
+  trail.push({el:s,x:0,y:0});
+}
+let mx=-999,my=-999;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function curTick(){
+  trail.forEach((sp,i)=>{
+    const lag=(i+1)*0.12;
+    sp.x+=(mx-sp.x)*lag;sp.y+=(my-sp.y)*lag;
+    const d=Math.hypot(sp.x-mx,sp.y-my);
+    const sc=Math.max(0,1-d/70);
+    sp.el.style.left=sp.x+'px';sp.el.style.top=sp.y+'px';
+    sp.el.style.opacity=sc*(0.45-i*0.05);
+    sp.el.style.transform=`translate(-50%,-50%) scale(${sc})`;
+  });
+  requestAnimationFrame(curTick);
+})();
+
+// ── AUDIO — dark romantic, minor waltz ───────────────
+let audioCtx=null,isPlaying=false,nodes=[],loopTO=null;
+
+// Hypnotic, minor — temptation, danger
+const melody=[
+  329.63, 311.13, 293.66, 311.13,
+  329.63, 0, 261.63, 0,
+  293.66, 311.13, 329.63, 311.13,
+  293.66, 261.63, 0, 246.94
+];
+const chords=[
+  [164.81, 196, 246.94],   // Am
+  [146.83, 174.61, 220],   // Gm
+  [164.81, 196, 246.94],
+  [155.56, 184.99, 233.08],// Bm
+];
+const tempo=0.50;
+
+function initAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+}
+function playNote(freq,t,dur,vol){
+  if(!freq)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1400;
+  o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.05);
+  g.gain.exponentialRampToValueAtTime(vol*0.3,t+0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);nodes.push(o);
+}
+function scheduleLoop(){
+  if(!isPlaying)return;
+  const now=audioCtx.currentTime;
+  melody.forEach((f,i)=>playNote(f,now+i*tempo,tempo*1.6,0.065));
+  chords.forEach((ch,i)=>ch.forEach(f=>playNote(f,now+i*4*tempo,4*tempo*1.1,0.018)));
+  loopTO=setTimeout(scheduleLoop,melody.length*tempo*1000-300);
+}
+function toggleMusic(){
+  initAudio();
+  const btn=document.getElementById('musicBtn'),wave=document.getElementById('wave');
+  if(!isPlaying){
+    isPlaying=true;btn.textContent='♩ Mute';wave.classList.add('active');
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    scheduleLoop();
+  } else {
+    isPlaying=false;btn.textContent='♩ Play Music';wave.classList.remove('active');
+    clearTimeout(loopTO);nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];
+  }
+}
+</script>
+</body>
+</html>

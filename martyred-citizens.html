@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Martyred Citizens — John Adiaka Lote</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Raleway:wght@200;300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #080808;
+  --ink:     #d8d0c4;
+  --muted:   #6a6258;
+  --red:     #8a1a1a;
+  --red2:    #c43030;
+  --white:   #f0ece4;
+  --gold:    #b8903a;
+  --border:  rgba(184,144,58,0.18);
+  --dark2:   #101010;
+}
+
+html, body { width:100%; height:100%; overflow-x:hidden; overflow-y:auto; }
+
+body {
+  background: var(--bg);
+  font-family: 'EB Garamond', serif;
+  color: var(--ink);
+  position: relative;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── CANVAS ── */
+#bgCanvas   { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#nameCanvas { position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+/* ── CANDLE glow ── */
+.candle-glow {
+  position:fixed; bottom:0; left:50%;
+  transform:translateX(-50%);
+  width:200px; height:200px;
+  background:radial-gradient(ellipse at bottom, rgba(180,80,20,0.12), transparent 70%);
+  pointer-events:none; z-index:2;
+  animation:candle-flicker 3s ease-in-out infinite;
+}
+@keyframes candle-flicker {
+  0%,100%{opacity:0.6;transform:translateX(-50%) scale(1)}
+  33%{opacity:1;transform:translateX(-50%) scale(1.08)}
+  66%{opacity:0.7;transform:translateX(-50%) scale(0.95)}
+}
+
+/* ── BACK LINK ── */
+.back-link {
+  position:fixed; top:24px; left:24px; z-index:200;
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.58rem; letter-spacing:0.28em; text-transform:uppercase;
+  color:var(--gold); text-decoration:none;
+  border:1px solid var(--border); padding:7px 16px; border-radius:20px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1s;
+  transition:background 0.3s;
+}
+.back-link:hover { background:rgba(184,144,58,0.08); }
+
+/* ── POEM LAYOUT ── */
+.poem-wrap {
+  position:relative; z-index:10;
+  max-width:680px; margin:0 auto;
+  padding:100px 36px 140px;
+}
+
+/* Opening line — the red marker */
+.opening-flag {
+  display:flex; align-items:center; gap:16px;
+  margin-bottom:52px; opacity:0;
+  animation:fade-up 1s ease forwards 0.5s;
+}
+.flag-line {
+  flex:1; height:1px;
+  background:linear-gradient(to right, var(--red2), transparent);
+}
+.flag-text {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--red2); white-space:nowrap;
+}
+
+/* Author */
+.poem-meta {
+  margin-bottom:14px; opacity:0;
+  animation:fade-up 0.8s ease forwards 0.7s;
+}
+.poem-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--gold); display:block; margin-bottom:4px;
+}
+.poem-author { font-style:italic; font-size:0.82rem; color:var(--muted); }
+
+/* Title */
+.poem-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,6vw,3.2rem); font-weight:400; font-style:italic;
+  color:var(--white); margin-bottom:6px; line-height:1.1;
+  opacity:0; animation:title-in 1.4s ease forwards 1s;
+}
+@keyframes title-in {
+  from{opacity:0;transform:translateY(16px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+.poem-subtitle {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.55rem; letter-spacing:0.45em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:56px;
+  opacity:0; animation:fade-up 0.8s ease forwards 1.3s;
+}
+
+/* ── PARAGRAPHS ── */
+.para {
+  margin-bottom:2.4em;
+  padding-left:0;
+  border-left:2px solid transparent;
+  transition:border-color 0.4s;
+}
+.para:hover { border-left-color:rgba(184,144,58,0.3); padding-left:14px; transition:padding 0.3s, border-color 0.3s; }
+
+.para-text {
+  font-size:clamp(1rem,2.2vw,1.15rem);
+  font-weight:300; line-height:2;
+  color:var(--ink); opacity:0;
+  transform:translateY(14px);
+}
+.para-text em     { font-style:italic; color:var(--gold); }
+.para-text strong { color:var(--red2); font-weight:500; font-style:normal; }
+.para-text .quiet { color:var(--muted); }
+
+/* ── CLOSING VERSE — distinct visual treatment ── */
+.closing-verse {
+  margin-top:3em; padding-top:2.4em;
+  border-top:1px solid rgba(184,144,58,0.2);
+}
+.verse-line {
+  display:block;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,2.6vw,1.3rem);
+  font-weight:400; line-height:1.9;
+  color:var(--white); opacity:0;
+  transform:translateY(10px);
+}
+.verse-line em   { font-style:italic; color:var(--gold); }
+.verse-line.final{
+  font-size:clamp(0.95rem,2.3vw,1.15rem);
+  color:var(--muted); font-style:italic;
+  font-family:'EB Garamond',serif; font-weight:300;
+  margin-top:0.6em;
+}
+
+/* ── COUNTER — names scrolling ── */
+.name-counter {
+  position:fixed; top:24px; right:24px; z-index:200;
+  text-align:right; opacity:0;
+  animation:fade-up 0.8s ease forwards 2s;
+}
+.counter-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.5rem; letter-spacing:0.3em; text-transform:uppercase;
+  color:var(--muted); display:block; margin-bottom:4px;
+}
+.counter-num {
+  font-family:'Playfair Display',serif; font-style:italic;
+  font-size:1.6rem; color:var(--red2);
+  text-shadow:0 0 12px rgba(196,48,48,0.3);
+}
+
+/* ── CANDLE at bottom ── */
+.candle-row {
+  display:flex; justify-content:center; gap:20px;
+  margin-top:3.5em; opacity:0;
+  animation:fade-up 1s ease forwards 20s;
+}
+.candle {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  animation:candle-sway 3s ease-in-out infinite;
+}
+.candle:nth-child(2){animation-delay:0.4s}
+.candle:nth-child(3){animation-delay:0.8s}
+.candle:nth-child(4){animation-delay:0.2s}
+.candle:nth-child(5){animation-delay:0.6s}
+@keyframes candle-sway {
+  0%,100%{transform:rotate(-1deg)}
+  50%{transform:rotate(1deg)}
+}
+.flame {
+  width:6px; height:12px;
+  background:radial-gradient(ellipse at bottom, #fff5c0, #f0a020);
+  border-radius:50% 50% 30% 30%;
+  box-shadow:0 0 6px rgba(240,160,32,0.8), 0 0 14px rgba(240,120,20,0.4);
+  animation:flame-flicker 1.5s ease-in-out infinite;
+}
+@keyframes flame-flicker {
+  0%,100%{transform:scale(1) rotate(0deg);opacity:0.9}
+  33%{transform:scale(1.1,1.2) rotate(-2deg);opacity:1}
+  66%{transform:scale(0.9,1.1) rotate(1deg);opacity:0.8}
+}
+.candle-body {
+  width:6px; height:22px;
+  background:linear-gradient(to bottom, #e8e0d0, #c8c0b0);
+  border-radius:2px;
+}
+.candle-base {
+  width:10px; height:3px;
+  background:#a09080; border-radius:1px;
+}
+
+/* Music */
+.music-btn {
+  position:fixed; bottom:16px; left:50%;
+  transform:translateX(-50%); z-index:200;
+  background:none; border:1px solid var(--border);
+  color:var(--gold); font-family:'Raleway',sans-serif;
+  font-weight:200; font-size:0.6rem; letter-spacing:0.3em;
+  text-transform:uppercase; padding:6px 20px;
+  border-radius:20px; cursor:pointer;
+  opacity:0; animation:fade-up 0.8s ease forwards 21s;
+  transition:background 0.3s; white-space:nowrap;
+}
+.music-btn:hover { background:rgba(184,144,58,0.08); }
+
+.wave {
+  position:fixed; bottom:48px; left:50%;
+  transform:translateX(-50%);
+  display:flex; gap:4px; align-items:flex-end;
+  height:16px; opacity:0; transition:opacity 0.5s; z-index:200;
+}
+.wave.active { opacity:1; }
+.wave-bar { width:3px; background:var(--red2); border-radius:2px; opacity:0.5; }
+.wave-bar:nth-child(1){animation:wd 1.2s ease-in-out infinite 0.0s}
+.wave-bar:nth-child(2){animation:wd 1.5s ease-in-out infinite 0.2s}
+.wave-bar:nth-child(3){animation:wd 1.0s ease-in-out infinite 0.1s}
+.wave-bar:nth-child(4){animation:wd 1.3s ease-in-out infinite 0.3s}
+.wave-bar:nth-child(5){animation:wd 1.1s ease-in-out infinite 0.15s}
+@keyframes wd { 0%,100%{height:4px} 50%{height:14px} }
+
+@keyframes fade-up {
+  from{opacity:0;transform:translateY(12px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+
+.sparkle-cur {
+  position:fixed; pointer-events:none; z-index:9998;
+  width:4px; height:4px; border-radius:50%;
+  background:rgba(184,144,58,0.5); opacity:0;
+  transform:translate(-50%,-50%);
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="nameCanvas"></canvas>
+<div class="candle-glow"></div>
+
+<a class="back-link" href="index.html">← Collection</a>
+
+<!-- Rolling name counter -->
+<div class="name-counter">
+  <span class="counter-label">remembered</span>
+  <span class="counter-num" id="counterNum">000</span>
+</div>
+
+<div class="wave" id="wave">
+  <div class="wave-bar" style="height:5px"></div>
+  <div class="wave-bar" style="height:10px"></div>
+  <div class="wave-bar" style="height:4px"></div>
+  <div class="wave-bar" style="height:12px"></div>
+  <div class="wave-bar" style="height:6px"></div>
+</div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♩ Play Music</button>
+
+<main class="poem-wrap">
+
+  <div class="opening-flag">
+    <div class="flag-line"></div>
+    <span class="flag-text">In memoriam</span>
+    <div class="flag-line" style="background:linear-gradient(to left,#c43030,transparent)"></div>
+  </div>
+
+  <div class="poem-meta">
+    <span class="poem-label">A Poem by</span>
+    <span class="poem-author">John Adiaka Lote</span>
+  </div>
+
+  <h1 class="poem-title">The Martyred Citizens</h1>
+  <p class="poem-subtitle">a prose poem</p>
+
+  <!-- Para 1 -->
+  <div class="para">
+    <p class="para-text">
+      In a nation where <em>flags are raised</em> and anthems echo through stadiums,
+      there exists a shadow — one not cast by foreign enemies,
+      but by the <strong>hands sworn to protect.</strong>
+    </p>
+  </div>
+
+  <!-- Para 2 -->
+  <div class="para">
+    <p class="para-text">
+      They were <em>citizens.</em> Sons and daughters.
+      Some raised fists, others just raised questions.
+      Some stood in the street with signs;
+      others stood in their doorway with fear.
+      And in a moment — <strong>quick as a trigger</strong> — they became memories.
+      <span class="quiet">Chalk outlines. Names etched into gravestones and protest banners.</span>
+    </p>
+  </div>
+
+  <!-- Para 3 -->
+  <div class="para">
+    <p class="para-text">
+      They didn't fall in foreign wars.
+      They fell in <em>familiar neighborhoods.</em>
+      Their battlefield was the city square.
+      Their war cry? <strong>Justice. Dignity. Survival.</strong>
+    </p>
+  </div>
+
+  <!-- Para 4 -->
+  <div class="para">
+    <p class="para-text">
+      <span class="quiet">The state called it collateral.</span>
+      <em>The people called it murder.</em>
+      <strong>History calls it a reckoning.</strong>
+    </p>
+  </div>
+
+  <!-- Para 5 -->
+  <div class="para">
+    <p class="para-text">
+      They are <em>not forgotten.</em>
+      Not by mothers who light candles in silence.
+      Not by children who sleep with the echo of sirens.
+      And not by us, who still ask why the ones with power
+      felt so threatened by <strong>the powerless.</strong>
+    </p>
+  </div>
+
+  <!-- Closing verse -->
+  <div class="closing-verse">
+    <span class="verse-line">These are not fallen soldiers.</span>
+    <span class="verse-line">These are the <em>martyred citizens —</em></span>
+    <span class="verse-line final">Sacrificed not in war, but in the tragic contradiction</span>
+    <span class="verse-line final">of a country <em>fighting itself.</em></span>
+  </div>
+
+  <!-- Candles -->
+  <div class="candle-row">
+    <div class="candle"><div class="flame"></div><div class="candle-body"></div><div class="candle-base"></div></div>
+    <div class="candle"><div class="flame"></div><div class="candle-body"></div><div class="candle-base"></div></div>
+    <div class="candle"><div class="flame"></div><div class="candle-body"></div><div class="candle-base"></div></div>
+    <div class="candle"><div class="flame"></div><div class="candle-body"></div><div class="candle-base"></div></div>
+    <div class="candle"><div class="flame"></div><div class="candle-body"></div><div class="candle-base"></div></div>
+  </div>
+
+</main>
+
+<script>
+// ── CANVAS ────────────────────────────────────────────
+const bgC  = document.getElementById('bgCanvas');
+const bgX  = bgC.getContext('2d');
+const nmC  = document.getElementById('nameCanvas');
+const nmX  = nmC.getContext('2d');
+let W, H;
+function resize() {
+  [bgC, nmC].forEach(c => { c.width=window.innerWidth; c.height=window.innerHeight; });
+  W=window.innerWidth; H=window.innerHeight;
+}
+resize(); window.addEventListener('resize', resize);
+
+// ── BACKGROUND — slow red pulse ───────────────────────
+let bgT=0;
+function drawBG() {
+  bgT+=0.004;
+  bgX.clearRect(0,0,W,H);
+
+  // Subtle red edge vignette
+  const pulse = 0.4+Math.sin(bgT)*0.06;
+  const vg=bgX.createRadialGradient(W/2,H/2,H*0.2,W/2,H/2,H*0.8);
+  vg.addColorStop(0,'rgba(8,8,8,0)');
+  vg.addColorStop(1,`rgba(${Math.floor(80+pulse*20)},8,8,${0.25+pulse*0.05})`);
+  bgX.fillStyle=vg;
+  bgX.fillRect(0,0,W,H);
+
+  // Vertical red line — like a scar
+  const lAlpha=0.04+Math.sin(bgT*2)*0.01;
+  bgX.strokeStyle=`rgba(196,48,48,${lAlpha})`;
+  bgX.lineWidth=1;
+  bgX.beginPath();
+  bgX.moveTo(W*0.12,0); bgX.lineTo(W*0.12,H);
+  bgX.stroke();
+  bgX.beginPath();
+  bgX.moveTo(W*0.88,0); bgX.lineTo(W*0.88,H);
+  bgX.stroke();
+
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// ── FLOATING NAMES (faint) ────────────────────────────
+const names=[
+  'They were citizens','Sons and daughters','Raised questions',
+  'Stood in the street','Justice','Dignity','Survival',
+  'Not forgotten','The powerless','Familiar neighborhoods',
+  'City square','Chalk outlines','Candles in silence',
+  'Echo of sirens','A reckoning',
+];
+const floaters=[];
+for(let i=0;i<12;i++){
+  floaters.push({
+    name:names[i%names.length],
+    x:Math.random()*W, y:Math.random()*H,
+    vx:(Math.random()-0.5)*0.12,
+    vy:-(Math.random()*0.08+0.02),
+    alpha:Math.random()*0.06+0.02,
+    size:Math.random()*2+9,
+  });
+}
+let nmT=0;
+function drawNames(){
+  nmX.clearRect(0,0,W,H);
+  nmT+=0.005;
+  floaters.forEach((f,i)=>{
+    f.x+=f.vx; f.y+=f.vy;
+    if(f.y<-20) f.y=H+20;
+    if(f.x<-100) f.x=W+100;
+    if(f.x>W+100) f.x=-100;
+    nmX.fillStyle=`rgba(200,180,160,${f.alpha+Math.sin(nmT+i)*0.01})`;
+    nmX.font=`300 ${f.size}px 'EB Garamond', serif`;
+    nmX.fillText(f.name, f.x, f.y);
+  });
+  requestAnimationFrame(drawNames);
+}
+drawNames();
+
+// ── COUNTER — rolls up slowly ─────────────────────────
+let count=0;
+const target=1247;
+function rollCounter(){
+  count+=Math.ceil((target-count)/40);
+  if(count>=target) count=target;
+  document.getElementById('counterNum').textContent=String(count).padStart(3,'0');
+  if(count<target) setTimeout(rollCounter,40);
+}
+setTimeout(rollCounter, 2500);
+
+// ── ANIMATE PARAGRAPHS ───────────────────────────────
+const paras  = document.querySelectorAll('.para-text');
+const vlines = document.querySelectorAll('.verse-line');
+let delay=1.8;
+paras.forEach(p=>{
+  p.style.animation=`fade-up 1s ease forwards ${delay}s`;
+  delay+=0.9;
+});
+delay+=0.4;
+vlines.forEach((v,i)=>{
+  v.style.animation=`fade-up 1s ease forwards ${delay}s`;
+  delay+=0.5;
+});
+
+// ── CURSOR ────────────────────────────────────────────
+const curTrail=[];
+for(let i=0;i<5;i++){
+  const s=document.createElement('div');
+  s.className='sparkle-cur'; document.body.appendChild(s);
+  curTrail.push({el:s,x:0,y:0});
+}
+let mx=-999,my=-999;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function curTick(){
+  curTrail.forEach((sp,i)=>{
+    const lag=(i+1)*0.11;
+    sp.x+=(mx-sp.x)*lag; sp.y+=(my-sp.y)*lag;
+    const d=Math.hypot(sp.x-mx,sp.y-my);
+    const sc=Math.max(0,1-d/60);
+    sp.el.style.left=sp.x+'px'; sp.el.style.top=sp.y+'px';
+    sp.el.style.opacity=sc*(0.35-i*0.05);
+    sp.el.style.transform=`translate(-50%,-50%) scale(${sc})`;
+  });
+  requestAnimationFrame(curTick);
+})();
+
+// ── AUDIO — solemn, sparse, mournful ─────────────────
+let audioCtx=null,isPlaying=false,nodes=[],loopTO=null;
+
+// Slow, minor, sparse — like a funeral bell
+const melody=[
+  261.63,0,0,246.94,
+  0,0,220,0,
+  0,246.94,0,261.63,
+  0,0,0,220
+];
+const chords=[
+  [130.81,155.56,196],
+  [123.47,146.83,185],
+  [130.81,155.56,196],
+  [116.54,138.59,174.61],
+];
+const tempo=0.75;
+
+function initAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+}
+function playNote(freq,t,dur,vol){
+  if(!freq)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  f.type='lowpass'; f.frequency.value=900;
+  o.type='sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.1);
+  g.gain.exponentialRampToValueAtTime(vol*0.2,t+1.2);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);nodes.push(o);
+}
+function scheduleLoop(){
+  if(!isPlaying)return;
+  const now=audioCtx.currentTime;
+  melody.forEach((f,i)=>playNote(f,now+i*tempo,tempo*2.2,0.055));
+  chords.forEach((ch,i)=>ch.forEach(f=>playNote(f,now+i*4*tempo,4*tempo*1.4,0.014)));
+  loopTO=setTimeout(scheduleLoop,melody.length*tempo*1000-400);
+}
+function toggleMusic(){
+  initAudio();
+  const btn=document.getElementById('musicBtn'),wave=document.getElementById('wave');
+  if(!isPlaying){
+    isPlaying=true;btn.textContent='♩ Mute';wave.classList.add('active');
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    scheduleLoop();
+  } else {
+    isPlaying=false;btn.textContent='♩ Play Music';wave.classList.remove('active');
+    clearTimeout(loopTO);nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];
+  }
+}
+</script>
+</body>
+</html>

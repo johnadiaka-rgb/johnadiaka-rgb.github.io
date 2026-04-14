@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>John Adiaka Lote — Poetry</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=EB+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+[data-theme="light"] {
+  --bg: #f7f2e9; --bg2: #faf7f2;
+  --ink: #1c1510; --muted: #7a6a5a;
+  --gold: #c4975a; --gold-light: #deba8a;
+  --brown: #4a3728; --border: rgba(196,151,90,0.2);
+  --card-bg: #f7f2e9; --nav-bg: #f7f2e9;
+  --footer-bg: #4a3728; --footer-text: rgba(247,242,233,0.6);
+  --modal-bg: #f7f2e9; --hero-deco: rgba(196,151,90,0.06);
+}
+
+[data-theme="dark"] {
+  --bg: #100d0b; --bg2: #150f0c;
+  --ink: #e8e0d5; --muted: #8a7a6a;
+  --gold: #c4975a; --gold-light: #c4975a;
+  --brown: #dcc9a8; --border: rgba(196,151,90,0.18);
+  --card-bg: #1a1410; --nav-bg: #100d0b;
+  --footer-bg: #0a0806; --footer-text: rgba(220,201,168,0.5);
+  --modal-bg: #1a1410; --hero-deco: rgba(196,151,90,0.04);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  font-family: 'EB Garamond', serif;
+  color: var(--ink); overflow-x: hidden;
+  transition: background 0.5s, color 0.5s;
+}
+
+body::after {
+  content:''; position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+
+/* ── INTRO ── */
+#intro {
+  position:fixed; inset:0; background:#0a0806; z-index:10000;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:16px;
+  animation: intro-exit 0.9s ease forwards 3s;
+}
+#intro.gone { display:none; }
+@keyframes intro-exit { to { opacity:0; transform:scale(1.04); pointer-events:none; } }
+
+.intro-name {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,6vw,3.5rem); font-style:italic;
+  color:#dcc9a8; opacity:0; letter-spacing:0.04em;
+  animation: fade-up 1.2s ease forwards 0.4s;
+}
+.intro-rule {
+  width:0; height:1px; background:#c4975a; opacity:0.5;
+  animation: rule-in 1s ease forwards 1.2s;
+}
+@keyframes rule-in { to { width:120px; } }
+.intro-sub {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.62rem; letter-spacing:0.45em;
+  text-transform:uppercase; color:#c4975a;
+  opacity:0; animation: fade-up 1s ease forwards 1.6s;
+}
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:20px 48px;
+  background:linear-gradient(to bottom, var(--nav-bg) 60%, transparent);
+  transition:background 0.5s;
+}
+.nav-logo {
+  font-family:'Playfair Display',serif; font-size:1rem;
+  font-weight:400; letter-spacing:0.08em; color:var(--brown);
+  text-decoration:none; transition:color 0.4s;
+}
+.nav-right { display:flex; align-items:center; gap:28px; }
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a {
+  font-family:'Raleway',sans-serif; font-weight:300;
+  font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase;
+  color:var(--muted); text-decoration:none; transition:color 0.3s;
+}
+.nav-links a:hover { color:var(--gold); }
+
+.theme-toggle {
+  background:none; border:1px solid var(--border);
+  color:var(--gold); font-size:0.8rem;
+  width:32px; height:32px; border-radius:50%;
+  cursor:pointer; display:flex; align-items:center;
+  justify-content:center; transition:all 0.3s; flex-shrink:0;
+}
+.theme-toggle:hover { background:var(--gold); color:white; border-color:var(--gold); }
+
+/* ── HERO ── */
+#home {
+  min-height:100vh; display:flex; align-items:center;
+  justify-content:center; position:relative;
+  overflow:hidden; padding:80px 24px 60px;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 20%, rgba(196,151,90,0.12),transparent),
+    radial-gradient(ellipse 50% 50% at 10% 80%, rgba(201,144,138,0.10),transparent);
+}
+.hero-deco {
+  position:absolute;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(200px,35vw,380px); font-style:italic;
+  color:var(--hero-deco); line-height:1;
+  top:50%; left:50%; transform:translate(-55%,-50%);
+  pointer-events:none; user-select:none;
+}
+.hero-content { position:relative; z-index:2; text-align:center; max-width:640px; }
+
+.hero-eyebrow {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.62rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:20px;
+  opacity:0; animation:fade-up 1s ease forwards 3.8s;
+}
+.hero-name {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.4rem,8vw,5.5rem); font-weight:400;
+  line-height:1.08; color:var(--brown); margin-bottom:6px;
+  opacity:0; animation:fade-up 1.1s ease forwards 4s;
+  transition:color 0.5s;
+}
+.hero-name em { font-style:italic; color:var(--gold); }
+.hero-tagline {
+  font-family:'EB Garamond',serif; font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.35rem); color:var(--muted);
+  margin-top:18px; margin-bottom:40px; line-height:1.6;
+  opacity:0; animation:fade-up 1.1s ease forwards 4.2s;
+  transition:color 0.5s;
+}
+.hero-line {
+  width:0; height:1px; background:var(--gold);
+  margin:0 auto 36px; opacity:0;
+  animation:line-grow 1s ease forwards 4.4s;
+}
+@keyframes line-grow { to { width:60px; opacity:0.6; } }
+.hero-cta {
+  display:inline-block; font-family:'Raleway',sans-serif;
+  font-weight:300; font-size:0.65rem; letter-spacing:0.3em;
+  text-transform:uppercase; color:var(--brown);
+  border:1px solid var(--border); padding:12px 32px;
+  border-radius:30px; text-decoration:none; transition:all 0.3s;
+  opacity:0; animation:fade-up 1s ease forwards 4.6s;
+}
+.hero-cta:hover { background:var(--gold); color:white; border-color:var(--gold); }
+
+.scroll-hint {
+  position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  opacity:0; animation:fade-up 1s ease forwards 5s;
+}
+.scroll-hint span {
+  font-family:'Raleway',sans-serif; font-size:0.55rem;
+  letter-spacing:0.3em; text-transform:uppercase; color:var(--muted);
+}
+.scroll-arrow {
+  width:1px; height:30px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+/* ── SHARED SECTION ── */
+section { padding:100px 24px; }
+.section-label {
+  font-family:'Raleway',sans-serif; font-weight:200;
+  font-size:0.6rem; letter-spacing:0.4em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:12px; display:block;
+}
+.section-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,4vw,3rem); font-weight:400;
+  color:var(--brown); margin-bottom:48px; line-height:1.2;
+  transition:color 0.5s;
+}
+
+/* ── POEMS ── */
+#poems { background:var(--bg2); position:relative; transition:background 0.5s; }
+#poems::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(to right,transparent,var(--gold-light),transparent); opacity:0.4;
+}
+.poems-header { max-width:900px; margin:0 auto 56px; text-align:center; }
+.poems-grid {
+  max-width:900px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:28px;
+}
+
+.poem-card {
+  background:var(--card-bg); border:1px solid var(--border);
+  border-radius:4px; padding:32px 28px; cursor:pointer;
+  transition:transform 0.35s,box-shadow 0.35s,border-color 0.35s,background 0.5s;
+  position:relative; overflow:hidden;
+}
+.poem-card::before {
+  content:''; position:absolute; top:0; left:0;
+  width:3px; height:0; background:var(--gold); transition:height 0.4s;
+}
+.poem-card:hover::before { height:100%; }
+.poem-card:hover {
+  transform:translateY(-4px);
+  box-shadow:0 16px 40px rgba(0,0,0,0.1);
+  border-color:rgba(196,151,90,0.4);
+}
+.poem-card-number {
+  font-family:'Raleway',sans-serif; font-size:0.55rem;
+  letter-spacing:0.3em; color:var(--gold);
+  margin-bottom:14px; display:block;
+}
+.poem-card-title {
+  font-family:'Playfair Display',serif; font-size:1.15rem;
+  font-weight:400; font-style:italic; color:var(--brown);
+  margin-bottom:12px; line-height:1.3; transition:color 0.5s;
+}
+.poem-card-preview {
+  font-size:0.88rem; line-height:1.7;
+  color:var(--muted); font-style:italic;
+}
+.poem-card-footer {
+  margin-top:20px; display:flex;
+  align-items:center; justify-content:space-between;
+}
+.poem-card-tag {
+  font-family:'Raleway',sans-serif; font-size:0.55rem;
+  letter-spacing:0.25em; text-transform:uppercase; color:var(--gold);
+  border:1px solid var(--border); padding:4px 10px; border-radius:20px;
+}
+.listen-btn-card {
+  background:none; border:1px solid transparent; color:var(--muted);
+  font-family:'Raleway',sans-serif; font-size:0.55rem;
+  letter-spacing:0.2em; text-transform:uppercase;
+  padding:4px 10px; border-radius:20px; cursor:pointer;
+  transition:all 0.3s; display:flex; align-items:center; gap:5px;
+}
+.listen-btn-card:hover { color:var(--gold); border-color:var(--border); }
+.listen-btn-card.playing { color:var(--gold); border-color:var(--gold); }
+
+.poem-card.add-new {
+  border-style:dashed; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center;
+  min-height:180px; background:transparent;
+}
+.poem-card.add-new:hover { background:rgba(196,151,90,0.04); border-color:var(--gold); transform:none; box-shadow:none; }
+.add-new-icon { font-size:1.8rem; color:var(--gold); opacity:0.5; margin-bottom:12px; transition:opacity 0.3s; }
+.poem-card.add-new:hover .add-new-icon { opacity:1; }
+.add-new-label { font-family:'Raleway',sans-serif; font-weight:300; font-size:0.65rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--muted); }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  position:fixed; inset:0; background:rgba(10,8,6,0.82);
+  backdrop-filter:blur(8px); z-index:500;
+  opacity:0; pointer-events:none; transition:opacity 0.4s;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.modal-backdrop.open { opacity:1; pointer-events:all; }
+.modal {
+  background:var(--modal-bg); max-width:540px; width:100%;
+  max-height:85vh; overflow-y:auto; border-radius:4px;
+  padding:48px 44px; position:relative;
+  transform:translateY(30px); transition:transform 0.4s, background 0.5s;
+  border:1px solid var(--border);
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.modal-backdrop.open .modal { transform:translateY(0); }
+.modal-close {
+  position:absolute; top:20px; right:24px;
+  background:none; border:none; font-size:1.1rem;
+  color:var(--muted); cursor:pointer; transition:color 0.2s;
+}
+.modal-close:hover { color:var(--gold); }
+.modal-eyebrow {
+  font-family:'Raleway',sans-serif; font-size:0.58rem;
+  letter-spacing:0.35em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:8px;
+}
+.modal-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.4rem,4vw,2rem); font-style:italic;
+  color:var(--brown); margin-bottom:28px; line-height:1.2;
+  transition:color 0.5s;
+}
+.modal-stanza { margin-bottom:1.5em; }
+.modal-line { display:block; font-size:1rem; line-height:1.85; color:var(--ink); transition:color 0.5s; }
+.modal-line em { font-style:italic; color:var(--muted); }
+.modal-footer {
+  margin-top:32px; padding-top:20px;
+  border-top:1px solid var(--border);
+  display:flex; align-items:center;
+  justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.modal-author { font-style:italic; font-size:0.85rem; color:var(--muted); }
+.modal-actions { display:flex; gap:10px; align-items:center; }
+.listen-btn-modal {
+  background:none; border:1px solid var(--border);
+  color:var(--gold); font-family:'Raleway',sans-serif;
+  font-size:0.58rem; letter-spacing:0.25em; text-transform:uppercase;
+  padding:7px 16px; border-radius:20px; cursor:pointer;
+  transition:all 0.3s; display:flex; align-items:center; gap:6px;
+}
+.listen-btn-modal:hover { background:var(--gold); color:white; }
+.listen-btn-modal.playing { background:rgba(196,151,90,0.15); }
+.back-btn {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  font-family:'Raleway',sans-serif; font-size:0.58rem;
+  letter-spacing:0.25em; text-transform:uppercase;
+  padding:7px 16px; border-radius:20px; cursor:pointer;
+  transition:all 0.3s;
+}
+.back-btn:hover { color:var(--brown); border-color:var(--brown); }
+
+/* ── ABOUT ── */
+#about { position:relative; overflow:hidden; }
+.about-inner {
+  max-width:900px; margin:0 auto;
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:80px; align-items:center;
+}
+.about-portrait {
+  width:100%; aspect-ratio:3/4;
+  background:linear-gradient(135deg,rgba(196,151,90,0.15),rgba(201,144,138,0.1));
+  border:1px solid var(--border); border-radius:2px;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; transition:background 0.5s;
+}
+.portrait-initials { font-family:'Playfair Display',serif; font-size:5rem; font-style:italic; color:rgba(196,151,90,0.3); user-select:none; }
+.portrait-label { position:absolute; bottom:20px; left:20px; font-family:'Raleway',sans-serif; font-size:0.55rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); }
+.about-portrait::before { content:''; position:absolute; top:12px; left:12px; width:24px; height:24px; border-top:1px solid var(--gold); border-left:1px solid var(--gold); opacity:0.5; }
+.about-portrait::after { content:''; position:absolute; bottom:12px; right:12px; width:24px; height:24px; border-bottom:1px solid var(--gold); border-right:1px solid var(--gold); opacity:0.5; }
+.about-text .section-title { margin-bottom:24px; }
+.about-bio { font-size:1rem; line-height:1.85; color:var(--muted); margin-bottom:20px; transition:color 0.5s; }
+.about-traits { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.trait { font-family:'Raleway',sans-serif; font-weight:300; font-size:0.62rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--brown); border:1px solid var(--border); padding:6px 14px; border-radius:20px; transition:color 0.5s, border-color 0.5s; }
+
+/* ── FOOTER ── */
+footer { background:var(--footer-bg); color:var(--footer-text); text-align:center; padding:40px 24px; transition:background 0.5s; }
+.footer-name { font-family:'Playfair Display',serif; font-style:italic; font-size:1.3rem; color:var(--gold-light); margin-bottom:8px; }
+.footer-copy { font-family:'Raleway',sans-serif; font-weight:200; font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase; }
+
+/* ── SHARED ANIMATIONS ── */
+@keyframes fade-up { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.8s ease,transform 0.8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:0.1s; }
+.reveal-delay-2 { transition-delay:0.2s; }
+.reveal-delay-3 { transition-delay:0.3s; }
+.reveal-delay-4 { transition-delay:0.4s; }
+
+.cursor { position:fixed; width:8px; height:8px; border-radius:50%; background:var(--gold); pointer-events:none; z-index:9998; transform:translate(-50%,-50%); opacity:0.6; transition:transform 0.15s; mix-blend-mode:multiply; }
+.cursor-ring { position:fixed; width:32px; height:32px; border-radius:50%; border:1px solid rgba(196,151,90,0.4); pointer-events:none; z-index:9997; transform:translate(-50%,-50%); transition:left 0.12s ease,top 0.12s ease,width 0.3s,height 0.3s; }
+
+@media(max-width:680px) {
+  .about-inner { grid-template-columns:1fr; gap:40px; }
+  nav { padding:16px 20px; }
+  .nav-links { gap:16px; }
+  .modal { padding:36px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <p class="intro-name">John Adiaka Lote</p>
+  <div class="intro-rule"></div>
+  <p class="intro-sub">Poetry</p>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">J. A. Lote</a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#poems">Poems</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">☾</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-deco">J</div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Poetry by</p>
+    <h1 class="hero-name">John Adiaka <em>Lote</em></h1>
+    <p class="hero-tagline">"I like observing, listening,<br>creating and imagining."</p>
+    <div class="hero-line"></div>
+    <a href="#poems" class="hero-cta">Read the Poems</a>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-arrow"></div></div>
+</section>
+
+<!-- POEMS -->
+<section id="poems">
+  <div class="poems-header reveal">
+    <span class="section-label">The Collection</span>
+    <h2 class="section-title">Poems</h2>
+  </div>
+  <div class="poems-grid">
+
+    <div class="poem-card reveal reveal-delay-1" onclick="openPoem('sway')">
+      <span class="poem-card-number">№ 001</span>
+      <h3 class="poem-card-title">The Sway</h3>
+      <p class="poem-card-preview">There's a rhythm in the way you go, a quiet sway, soft and slow...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Romance</span>
+        <button class="listen-btn-card" id="listenCard-sway" onclick="event.stopPropagation();toggleCardAudio('sway')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal reveal-delay-2" onclick="openPoem('glass')">
+      <span class="poem-card-number">№ 002</span>
+      <h3 class="poem-card-title">Glass Shards</h3>
+      <p class="poem-card-preview">I hate when we argue, hate when I shout, words fall like glass shards spilling all out...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Raw · Emotion</span>
+        <button class="listen-btn-card" id="listenCard-glass" onclick="event.stopPropagation();toggleCardAudio('glass')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal reveal-delay-3" onclick="openPoem('little')">
+      <span class="poem-card-number">№ 003</span>
+      <h3 class="poem-card-title">Little Things</h3>
+      <p class="poem-card-preview">Little things that I remember — how you text me when you're bored, like I'm somewhere in the background...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Longing · Distance</span>
+        <button class="listen-btn-card" id="listenCard-little" onclick="event.stopPropagation();toggleCardAudio('little')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('where')" style="transition-delay:0.4s">
+      <span class="poem-card-number">№ 004</span>
+      <h3 class="poem-card-title">Where Are You</h3>
+      <p class="poem-card-preview">Where are you my sweet, cute friend? Am here wondering and walking, past the parking lot...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Longing · Memory</span>
+        <button class="listen-btn-card" id="listenCard-where" onclick="event.stopPropagation();toggleCardAudio('where')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('searching')" style="transition-delay:0.5s">
+      <span class="poem-card-number">№ 005</span>
+      <h3 class="poem-card-title">Still Searching</h3>
+      <p class="poem-card-preview">I'm still searching for the lights, through the tunnels, endless nights, hope's a flame that flickers low...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Hope · Journey</span>
+        <button class="listen-btn-card" id="listenCard-searching" onclick="event.stopPropagation();toggleCardAudio('searching')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('melanin')" style="transition-delay:0.6s">
+      <span class="poem-card-number">№ 006</span>
+      <h3 class="poem-card-title">Melanin Queen</h3>
+      <p class="poem-card-preview">Melanin queen with her curly crown, she enters softly, still shuts it down...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Celebration · Power</span>
+        <button class="listen-btn-card" id="listenCard-melanin" onclick="event.stopPropagation();toggleCardAudio('melanin')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('riverside')" style="transition-delay:0.7s">
+      <span class="poem-card-number">№ 007</span>
+      <h3 class="poem-card-title">Riverside</h3>
+      <p class="poem-card-preview">Sitting by the riverside, I watch the sunset glow, golden light on quiet waves, drifting soft and slow...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Peace · Nature</span>
+        <button class="listen-btn-card" id="listenCard-riverside" onclick="event.stopPropagation();toggleCardAudio('riverside')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('martyred')" style="transition-delay:0.8s">
+      <span class="poem-card-number">№ 008</span>
+      <h3 class="poem-card-title">The Martyred Citizens</h3>
+      <p class="poem-card-preview">They were citizens. Sons and daughters. Their battlefield was the city square. Their war cry? Justice. Dignity. Survival.</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Justice · Memory</span>
+        <button class="listen-btn-card" id="listenCard-martyred" onclick="event.stopPropagation();toggleCardAudio('martyred')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('heartsays')" style="transition-delay:0.9s">
+      <span class="poem-card-number">№ 009</span>
+      <h3 class="poem-card-title">Heart Says Yes</h3>
+      <p class="poem-card-preview">Whispers drift so soft and low, a quiet tempting kind of show — trouble starts when my heart says yes...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Temptation · Romance</span>
+        <button class="listen-btn-card" id="listenCard-heartsays" onclick="event.stopPropagation();toggleCardAudio('heartsays')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('stranger')" style="transition-delay:1.0s">
+      <span class="poem-card-number">№ 010</span>
+      <h3 class="poem-card-title">A Stranger</h3>
+      <p class="poem-card-preview">A stranger laughs like tides set free, your shadow sways in front of me — I never meant to fall this far...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Love · Wonder</span>
+        <button class="listen-btn-card" id="listenCard-stranger" onclick="event.stopPropagation();toggleCardAudio('stranger')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('temptation')" style="transition-delay:1.1s">
+      <span class="poem-card-number">№ 011</span>
+      <h3 class="poem-card-title">Temptation Knocks</h3>
+      <p class="poem-card-preview">Temptation knocks, polite at first, says it just needs a little room — sin does not break in loudly...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Sin · Surrender</span>
+        <button class="listen-btn-card" id="listenCard-temptation" onclick="event.stopPropagation();toggleCardAudio('temptation')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('leanyoulean')" style="transition-delay:1.2s">
+      <span class="poem-card-number">№ 012</span>
+      <h3 class="poem-card-title">I Lean, You Lean</h3>
+      <p class="poem-card-preview">I lean you lean like gravity bends, two quiet flames that refuse to end — into a fire only love can make...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Love · Gravity</span>
+        <button class="listen-btn-card" id="listenCard-leanyoulean" onclick="event.stopPropagation();toggleCardAudio('leanyoulean')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('turnedback')" style="transition-delay:1.3s">
+      <span class="poem-card-number">№ 013</span>
+      <h3 class="poem-card-title">You Turned Your Back</h3>
+      <p class="poem-card-preview">You walked away without a sound, and left my heart six feet underground — now I'm the wreckage you outrun...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Heartbreak · Loss</span>
+        <button class="listen-btn-card" id="listenCard-turnedback" onclick="event.stopPropagation();toggleCardAudio('turnedback')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('roots')" style="transition-delay:1.4s">
+      <span class="poem-card-number">№ 014</span>
+      <h3 class="poem-card-title">Roots</h3>
+      <p class="poem-card-preview">Late nights talkin' to the mirror, concrete raised me where survival was the only plan — never sold my soul...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Loyalty · Spoken Word</span>
+        <button class="listen-btn-card" id="listenCard-roots" onclick="event.stopPropagation();toggleCardAudio('roots')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card reveal" onclick="openPoem('stillhere')" style="transition-delay:1.5s">
+      <span class="poem-card-number">№ 015</span>
+      <h3 class="poem-card-title">Still Here</h3>
+      <p class="poem-card-preview">Good things still grow in the cracks of the pavement — fear is contagious but courage undefeated...</p>
+      <div class="poem-card-footer">
+        <span class="poem-card-tag">Hope · Anthem</span>
+        <button class="listen-btn-card" id="listenCard-stillhere" onclick="event.stopPropagation();toggleCardAudio('stillhere')">♩ Listen</button>
+      </div>
+    </div>
+
+    <div class="poem-card add-new reveal" style="transition-delay:1.6s">
+      <div class="add-new-icon">＋</div>
+      <span class="add-new-label">Add a Poem</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-portrait">
+        <span class="portrait-initials">JAL</span>
+        <span class="portrait-label">John Adiaka Lote</span>
+      </div>
+    </div>
+    <div class="about-text reveal reveal-delay-2">
+      <span class="section-label">The Poet</span>
+      <h2 class="section-title">About<br><em style="font-style:italic;color:var(--gold)">John</em></h2>
+      <p class="about-bio">John Adiaka Lote is a poet drawn to the quiet things — the way light falls, the rhythm of a walk, the weight of an unspoken feeling. Through verse, he transforms everyday observation into something felt.</p>
+      <p class="about-bio">His work lives at the intersection of the seen and the imagined, finding beauty in moments others pass by.</p>
+      <div class="about-traits">
+        <span class="trait">Observing</span>
+        <span class="trait">Listening</span>
+        <span class="trait">Creating</span>
+        <span class="trait">Imagining</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-name">John Adiaka Lote</p>
+  <p class="footer-copy"><p class="footer-copy">&copy; 2026 · All poems reserved</p>copy; 2026 · All poems reserved</p>
+  <p style="margin-top:12px"><a href="whispers-and-fire-john-adiaka-lote.pdf" download style="font-family:Raleway,sans-serif;font-weight:200;font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold-light);text-decoration:none;border:1px solid rgba(247,242,233,0.2);padding:6px 16px;border-radius:20px;">⬇ Download Poetry Book PDF</a></p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closePoem(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closePoem(null,true)">✕</button>
+    <div id="modalContent"></div>
+    <div class="modal-footer">
+      <span class="modal-author">— John Adiaka Lote</span>
+      <div class="modal-actions">
+        <button class="listen-btn-modal" id="listenModal" onclick="toggleModalAudio()">♩ Listen</button>
+        <button class="back-btn" onclick="closePoem(null,true)">← Collection</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── POEM DATA ────────────────────────────────────────
+const poems = {
+  stillhere: {
+    title:'Still Here',
+    stanzas:[
+      ["Good things still grow in the cracks of the pavement,","<em>Love still loud though the headlines blatant.</em>","They push fear, push lies, push division,","But hope move silent, sharper than precision.","Still good people, still good deeds,","Still a beautiful world if you lift your eyes and see.","Yeah, they won't tell you this on the evening news,","But the truth still living in me and you."],
+      ["They focus cameras on the chaos, loop it on repeat,","While a stranger buys a meal for somebody on the street.","While mothers raise kings in apartments with leaks,","While fathers work nights just to keep food to eat.","They sell panic like it's fashion, dress it up as fact,","But peace don't scream — it just quietly acts.","I seen love cross borders they said couldn't bend,","I seen enemies talk and decide to be friends.","There's a child learning hope from a beat-up book,","There's a healer doing good where nobody look.","Yeah the world heavy, I ain't saying it's light,","But don't confuse the darkness for the absence of light."],
+      ["They got agendas, narratives ready to spin,","Keep us scared of each other, never looking within.","But I see hands reaching out after storms hit land,","I see prayers in silence, no hashtag planned.","I see artists healing pain with a mic and a pen,","<em>I see souls choosing love time and time again.</em>","They say humanity lost, say we past repair,","But I see proof every day walking past despair.","It's in the smile of a stranger, the help with no name,","In the ones doing good, not chasing the fame."],
+      ["This planet still home, still blue and alive,","Still mountains that teach us how to rise.","Still oceans reminding us depth ain't a threat,","Still sunsets saying \"don't quit yet.\"","We ain't blind, we just overloaded with noise,","Truth don't shout — it speaks calm to the poised.","Every act of love is rebellion today,","Every time you choose hope, you lighting the way.","Fear is contagious but <em>courage undefeated.</em>","We the proof, we the pulse, we the future they doubt,","If they profit from fear — then we profit from love, no doubt."],
+      ["Even when the screens scream disaster,","Life still whispers beauty.","Good people still exist.","Good deeds still matter.","This world — still a beautiful place to call home.","Stay awake. Stay kind. Stay hopeful.","<em>Yeah… we're still here.</em>"],
+    ],
+    melody:[261.63,293.66,329.63,392,0,349.23,329.63,0,392,440,392,349.23,329.63,0,293.66,329.63],
+    chords:[[130.81,164.81,196],[146.83,185,220],[130.81,164.81,196],[164.81,196,246.94]],
+    tempo:0.52, vol:0.065
+  },
+  roots: {
+    title:'Roots',
+    stanzas:[
+      ["Late nights talkin' to the mirror, <em>askin' who I am</em>","Concrete raised me where survival was the only plan","I learned early: loyalty don't bend, it just stands","While the world kept switchin' like sand in your hands"],
+      ["Ramen nights and broken hope <em>stacked high on the stove</em>","Mama prayin' for relief while I prayed for growth","Friends disappeared when the pressure started to show","But a few stayed solid when I had nowhere to go"],
+      ["Never look down on a man who stood by you","Never forget what the mud tried to put you through","Same hands that pulled you up when you was lost and confused","A throne ain't worth it if it costs your roots"],
+      ["Fame got a funny way of <em>turning love into trade</em>","Old friends turn distant when the money gets made","Now everybody got advice like they carried the weight","But where was that wisdom when we barely escaped?"],
+      ["I seen brothers turn strangers over pride and ego","Over paper and opinions, <em>over who's in control</em>","But I move with the lessons that the struggle engrained","Real wealth is in the ones who still call your name"],
+      ["So I salute the silent ones who never asked for a thing","Just believed in the vision <em>when I had nothing to bring</em>","'Cause loyalty ain't noise, it's the calm in the storm","It's staying when the world tells you to move on"],
+      ["I had to check my reflection <em>when success hit my chest</em>","'Cause the higher that you climb, the easier you forget","The crown gets heavy when you think it's just yours","And the ground feels farther when you close every door"],
+      ["So I carry my past like a map in my mind","Every scar is a lesson <em>I refuse to rewind</em>","I don't measure my worth by what I can show","I measure it by who I was when I had no glow"],
+      ["If I rise, then we rise — that's the law that I keep","Never trade real love for the highs or the cheap","When they write my story, let it clearly be told","I stayed true to my people, never sold my soul"],
+      ["And when the lights fade out and the noise disappears","I still see every face that <em>carried me here</em>","Success without roots is a tree that will fall","Respect is the real wealth that outlives it all"],
+    ],
+    melody:[220,0,196,220,0,246.94,0,220,196,0,174.61,196,0,220,246.94,0],
+    chords:[[110,138.59,165],[98,123.47,146.83],[110,138.59,165],[103.83,130.81,155.56]],
+    tempo:0.50, vol:0.06
+  },
+  turnedback: {
+    title:'You Turned Your Back',
+    stanzas:[
+      ["You walked away <em>without a sound,</em>","and left my heart six feet underground.","A letter short, no time to plead —","loving you was my only creed."],
+      ["The nights grew loud, <em>they screamed your name,</em>","while days replayed <em>the same old frame.</em>","Don't try to fix what you undid;","the war is over, but I still bid."],
+      ["You turned your back on me,","like shadows fleeing from the sun.","You turned your back on me —","now I'm the wreckage <em>you outrun.</em>"],
+      ["Your footprints fade <em>into the tide,</em>","but echoes linger <em>where you lied.</em>","The page you tore won't ever close,","a fading tale nobody knows."],
+      ["Was I your shelter <em>in the storm,</em>","or just a place <em>to keep you warm?</em>","I gave you love without a price,","you tossed it down like cheap goodbyes."],
+      ["You turned your back on me,","like shadows fleeing from the sun.","You turned your back on me —","and left me with <em>what can't be undone.</em>"],
+    ],
+    melody:[246.94,0,220,0,196,0,0,174.61,0,0,196,220,246.94,0,0,0],
+    chords:[[123.47,146.83,185],[110,130.81,164.81],[123.47,146.83,185],[116.54,138.59,174.61]],
+    tempo:0.68, vol:0.058
+  },
+  leanyoulean: {
+    title:'I Lean, You Lean',
+    stanzas:[
+      ["I lean — you lean — like gravity bends,","Two quiet flames that <em>refuse to end.</em>","Every look pulls me out of control,","Like you already know my soul."],
+      ["I reach — you reach — and the space disappears,","Like we've been chasing each other <em>for years.</em>","Your breath on mine like a <em>dangerous spark,</em>","Lighting up corners deep in the dark."],
+      ["I hold — you hold — and time starts to slow,","Like the whole wide world <em>forgets where to go.</em>","No need for words when your eyes say mine,","We fall into rhythm beyond space and time."],
+      ["I kiss — you kiss — like it's meant to be,","Like every moment <em>leads you to me.</em>","And in that second the silence breaks,","Into a fire <em>only love can make.</em>"],
+    ],
+    melody:[392,415.30,440,415.30,392,369.99,392,0,415.30,440,466.16,440,493.88,523.25,493.88,440],
+    chords:[[196,246.94,293.66],[207.65,261.63,311.13],[196,261.63,329.63],[220,277.18,329.63]],
+    tempo:0.46, vol:0.068
+  },
+  temptation: {
+    title:'Temptation Knocks',
+    stanzas:[
+      ["Temptation knocks, <em>polite at first,</em>","says it just needs a little room.","Dust on the Bible, keys on the table —","\"I'll be quiet in the next room.\""],
+      ["It waits like something harmless,","like weather <em>you can ignore,</em>","but the air begins to shift","before you notice the door."],
+      ["A drink is poured, then another,","\"I'll leave soon,\" it softly claims.","Laughter swells in careless circles,","and boundaries lose their names."],
+      ["You lose count as <em>you lose ground,</em>","the edges of yourself go thin —","and something once kept outside","has quietly moved in."],
+      ["Temptation knocks, then lingers,","<em>lust arrives like an open door.</em>","Sin does not break in loudly —","it just becomes part of the floor."],
+      ["It takes the chair, it takes the bed,","hangs its coat <em>where hope once stayed,</em>","and settles into every corner","you thought you had already made."],
+      ["You say tomorrow <em>you'll change the locks,</em>","but the proof is on the floor:","boxes left like it belongs here,","shoes lined neatly by the door."],
+      ["And now it doesn't feel like trespass —","more like something <em>known, delayed.</em>","The room forgets what it was before,","and learns the shape <em>of what has stayed.</em>"],
+    ],
+    melody:[220,0,207.65,0,196,0,0,185,0,196,0,207.65,220,0,0,0],
+    chords:[[110,130.81,164.81],[103.83,123.47,155.56],[110,130.81,164.81],[98,116.54,146.83]],
+    tempo:0.7, vol:0.055
+  },
+  stranger: {
+    title:'A Stranger',
+    stanzas:[
+      ["A stranger laughs like <em>tides set free,</em>","Your shadow sways in front of me,","The sunset bleeds in burning hue,","And time stands still here, <em>lost in you.</em>"],
+      ["The river sings, the currents glide,","Your laughter rings <em>I cannot hide,</em>","Not in my plans, yet here I spin,","Where <em>quiet sparks of chance</em> begin."],
+      ["I never meant to fall this far,","Swept in the rhythm of <em>who you are,</em>","A pull like waves upon the shore,","No stranger's mystery anymore."],
+      ["The breeze speaks soft, <em>untamed, untold,</em>","A childlike charm in you I hold,","Our eyes like stars <em>across the stream,</em>","A fleeting touch, <em>a fragile dream.</em>"],
+      ["I never meant to fall this far,","Swept in the rhythm of <em>who you are,</em>","A pull like waves upon the shore,","No stranger's mystery anymore."],
+      ["The ripples fade, the silence grows,","Yet in the dark <em>your echo flows,</em>","I drift beyond what I had planned,","<em>With all the stars held in my hand.</em>"],
+    ],
+    melody:[392,440,415.30,392,349.23,392,0,415.30,440,493.88,466.16,440,392,415.30,392,0],
+    chords:[[196,246.94,293.66],[207.65,261.63,311.13],[196,246.94,293.66],[185,233.08,277.18]],
+    tempo:0.54, vol:0.065
+  },
+  heartsays: {
+    title:'Heart Says Yes',
+    stanzas:[
+      ["Whispers drift so soft and low,","A quiet, <em>tempting kind of show,</em>","Of all the things that could be mine,","A fragile dream, a subtle sign."],
+      ["My restless mind begins to play,","It calls your name, <em>won't fade away.</em>"],
+      ["My heart says yes —","Oh yes, it knows,","Where danger sleeps, <em>that's where it goes.</em>","Trouble starts, I must confess,","The moment that my heart says yes."],
+      ["The apple gleams with <em>silver light,</em>","It shimmers in the hush of night,","A sweetness laced with hidden gloom,","A silent step toward my own doom."],
+      ["No hand but mine could lead me here,","No distant voice, <em>no whispered fear,</em>","It was my call, my wild descent,","I watched myself — and never bent."],
+      ["My heart says yes —","Oh yes, it knows,","Where danger sleeps, <em>that's where it goes.</em>","Trouble starts, I must confess,","The moment that my heart says yes."],
+    ],
+    melody:[329.63,311.13,293.66,311.13,329.63,0,261.63,0,293.66,311.13,329.63,311.13,293.66,261.63,0,246.94],
+    chords:[[164.81,196,246.94],[146.83,174.61,220],[164.81,196,246.94],[155.56,184.99,233.08]],
+    tempo:0.50, vol:0.065
+  },
+  martyred: {
+    title:'The Martyred Citizens',
+    stanzas:[
+      ["In a nation where flags are raised and anthems echo through stadiums,","there exists a shadow — one not cast by foreign enemies,","but by the hands sworn to protect."],
+      ["They were citizens. Sons and daughters.","Some raised fists, others just raised questions.","Their war cry? Justice. Dignity. Survival."],
+      ["The state called it collateral.","<em>The people called it murder.</em>","History calls it a reckoning."],
+      ["They are not forgotten.","Not by mothers who light candles in silence.","Not by children who sleep with the echo of sirens."],
+      ["These are not fallen soldiers.","These are the <em>martyred citizens —</em>","Sacrificed not in war, but in the tragic contradiction of a country fighting itself."],
+    ],
+    melody:[261.63,0,0,246.94,0,0,220,0,0,246.94,0,261.63,0,0,0,220],
+    chords:[[130.81,155.56,196],[123.47,146.83,185],[130.81,155.56,196],[116.54,138.59,174.61]],
+    tempo:0.75, vol:0.055
+  },
+  riverside: {
+    title:'Riverside',
+    stanzas:[
+      ["Sitting by the riverside, I watch the <em>sunset glow,</em>","Golden light on quiet waves, drifting <em>soft and slow.</em>","Colors melt like whispered dreams I've carried deep inside,","As evening wraps its arms around the hush of turning tide."],
+      ["Palm trees sway in gentle speech, their secrets <em>softly spun,</em>","Shadows stretch like lullabies beneath the fading sun.","In this still and sacred place, I feel my spirit roam,","Every breath a quiet proof <em>I'm never here alone.</em>"],
+      ["The breeze hums low a melody of days <em>both near and far,</em>","Carrying forgotten wishes like a drifting star.","Footprints trace a tender path that time cannot erase,","Keeping rhythm with my heart <em>in this unhurried space.</em>"],
+      ["The world grows light upon my soul, <em>no weight I have to bear,</em>","Only peace within the dusk and silence in the air.","Just the river and the moment, love so undefined,","Flowing free and endlessly, <em>unbinding heart and mind.</em>"],
+    ],
+    melody:[392,440,392,349.23,329.63,349.23,392,0,440,392,349.23,329.63,293.66,329.63,349.23,0],
+    chords:[[196,261.63,329.63],[174.61,220,261.63],[196,261.63,329.63],[164.81,220,261.63]],
+    tempo:0.6, vol:0.06
+  },
+  melanin: {
+    title:'Melanin Queen',
+    stanzas:[
+      ["Melanin queen with her <em>curly crown,</em>","She enters softly, still shuts it down.","All eyes turn when she's around,","Like gravity bends without a sound."],
+      ["Power in every step she takes,","A quiet fire that never breaks.","She holds the world but won't be chained,","Unbothered spirit, untamed, unclaimed."],
+      ["In her eyes, a million dreams,","Golden light in deeper schemes.","Skin like <em>cocoa,</em> rich and true,","Painting life in every hue."],
+      ["Her beauty speaks beyond the skin,","A deeper truth that lives within.","She is the vision, bold and bright,","The living proof of <em>endless light.</em>"],
+      ["Rising גבוה — she claims her throne,","A queen who stands in strength alone.","No shadow dims her radiant glow,","She wears her crown and lets it show."],
+      ["Oh — she's the spark within the night,","Oh — she's the flame, the guiding light.","Melanin queen, let the world see,","Your curls wild, fierce, and free."],
+      ["Rooted deep like ancient ground,","In every step, her power resounds.","Melanin queen, now hear her sound—","A rhythm rising, bold and loud."],
+    ],
+    melody:[392,440,493.88,440,392,349.23,392,0,440,493.88,523.25,493.88,440,392,440,0],
+    chords:[[196,246.94,293.66],[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63]],
+    tempo:0.48, vol:0.07
+  },
+  searching: {
+    title:'Still Searching',
+    stanzas:[
+      ["I'm still searching for the lights,","Through the tunnels, <em>endless nights,</em>","Hope's a flame that <em>flickers low,</em>","Still I walk — I need to know."],
+      ["Maybe all I seek to find","Lives somewhere <em>within my mind,</em>","Buried deep like <em>hidden gold,</em>","Waiting there beneath the cold."],
+      ["If it's there, I'll dig all day,","Through the dark, <em>I'll find my way,</em>","Hands in earth, القلب in fight,","Chasing even the faintest light."],
+      ["And if dawn takes far too long,","I'll still move, <em>I'll still stay strong,</em>","For every step, though lost I roam,","Might lead me closer… closer home."],
+    ],
+    melody:[329.63,369.99,392,369.99,329.63,293.66,329.63,0,369.99,415.30,440,415.30,392,369.99,440,0],
+    chords:[[164.81,196,246.94],[146.83,174.61,220],[164.81,207.65,246.94],[196,246.94,293.66]],
+    tempo:0.56, vol:0.065
+  },
+  where: {
+    title:'Where Are You',
+    stanzas:[
+      ["<em>Where are you my sweet, cute friend?</em>","Am here wondering and walking,","Past the parking lot, hoping to see you,","I miss your voice and your smile,","Your fragrance, am lost in the parking lot,","Like in a labyrinth, am lost without you."],
+      ["I walk my way out and I arrive in the roundabout,","Where I would wait for you, and wave at you","as you approach in your car window,","I miss that moment and your smile,","The joy in your face, that lit my day."],
+      ["I walk ahead on that bridge that we used to cross,","With laughter and joy, under the scorching sun in summer,","And in the cold breeze in winter,","I miss all that like I miss the spring."],
+      ["<em>Where are you my cute and lovely friend?</em>","I miss the morning coffee break, before the day starts,","Yes I miss the morning hi, and the evening goodbyes,","I miss waving goodbye, as you pass by saying goodbye."],
+      ["The days are long and lonely without you around,","The paths are so empty I don't know where to look.","Parking lot — I hear voices but I don't see you.","Looking as the cars pass by the roundabout,","and on the bridge I don't have your whereabouts,","<em>Where are you my dearest friend?</em>"],
+    ],
+    melody:[392,440,392,349.23,329.63,349.23,392,0,440,493.88,440,392,349.23,0,392,329.63],
+    chords:[[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66],[164.81,207.65,246.94]],
+    tempo:0.58, vol:0.065
+  },
+  little: {
+    title:'Little Things',
+    stanzas:[
+      ["Little things that I remember—","How you text me <em>when you're bored,</em>","Like I'm somewhere in the background,","Not the one you're reaching for."],
+      ["How you cancel when you're tired,","Say you'll make it up, <em>for sure,</em>","But the \"later\" never finds me,","And I'm left outside your door."],
+      ["I'm not asking for a promise,","Just a truth I <em>shouldn't miss,</em>","Something steady I can stand on,","Something more defined than this."],
+      ["Are we walking the same distance,","Or am I <em>the one who bends?</em>","Taking steps to meet you halfway,","<strong>While you never move an inch.</strong>"],
+    ],
+    melody:[329.63,0,293.66,0,261.63,293.66,0,329.63,349.23,0,329.63,0,293.66,0,261.63,0],
+    chords:[[130.81,164.81,196],[138.59,174.61,207.65],[130.81,164.81,196],[123.47,155.56,185]],
+    tempo:0.62, vol:0.065
+  },
+  sway: {
+    title:'The Sway',
+    stanzas:[
+      ["There's a rhythm in the way you go,","A quiet sway, <em>soft and slow,</em>","Like music only you can hear,","A gentle pull that draws me near."],
+      ["Every step, a subtle art,","Like you're dancing without a start,","Effortless, <em>yet hard to ignore,</em>","Leaving me wanting just a little more."],
+      ["I don't know if you even see,","What that simple sway does to me,","But in that motion, <em>calm and true,</em>","There's something I can't help but pursue."],
+      ["Maybe it's grace, maybe it's you,","Or something deeper shining through,","But in that sway, <em>I find my view—</em>","A quiet kind of falling... just for you."]
+    ],
+    melody:[440,523.25,392,440,349.23,392,329.63,392,440,523.25,440,392,349.23,392,329.63,261.63],
+    chords:[[261.63,329.63,392],[293.66,349.23,440],[261.63,329.63,392],[246.94,329.63,392]],
+    tempo:0.55, vol:0.07
+  },
+  glass: {
+    title:'Glass Shards',
+    stanzas:[
+      ["I hate when we argue,","Hate when I shout,","Words fall like <em>glass shards</em>","Spilling all out.","They scatter between us,","Cut deep and untrue,","And every sharp sentence","Feels heavier on you."],
+      ["I try to hold back,","But I'm losing the thread,","Emotions run <em>reckless,</em>","Outpacing my head.","And right in the moment","I can't seem to see,","The damage I'm doing","To you—<em>and to me.</em>"],
+      ["The silence that follows","Is <em>louder than screams,</em>","Full of the fragments","Of what we could be.","If I could take back","Every word that I threw,","I'd rebuild them as something","<em>More gentle, more true.</em>"]
+    ],
+    melody:[293.66,349.23,329.63,293.66,261.63,293.66,329.63,293.66,349.23,392,349.23,329.63,293.66,261.63,293.66,246.94],
+    chords:[[146.83,174.61,220],[130.81,164.81,196],[146.83,174.61,220],[123.47,155.56,185]],
+    tempo:0.52, vol:0.06
+  }
+};
+
+// ── INTRO ────────────────────────────────────────────
+document.getElementById('intro').addEventListener('animationend', function(){
+  this.classList.add('gone');
+});
+
+// ── THEME ────────────────────────────────────────────
+let isDark = false;
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeToggle').textContent = isDark ? '☀' : '☾';
+}
+
+// ── AUDIO ────────────────────────────────────────────
+let audioCtx = null;
+let active = { id:null, nodes:[], timeout:null, playing:false };
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function stopAudio() {
+  clearTimeout(active.timeout);
+  active.nodes.forEach(n => { try{n.stop()}catch(e){} });
+  active.nodes = []; active.playing = false; active.id = null;
+  document.querySelectorAll('.listen-btn-card').forEach(b => { b.classList.remove('playing'); b.textContent = '♩ Listen'; });
+  const lm = document.getElementById('listenModal');
+  if (lm) { lm.classList.remove('playing'); lm.textContent = '♩ Listen'; }
+}
+
+function playPoem(id) {
+  const p = poems[id]; if (!p) return;
+  const now = audioCtx.currentTime;
+  const { melody, chords, tempo, vol } = p;
+  function note(freq,t,dur,g) {
+    if (!freq) return; // skip rests
+    const o=audioCtx.createOscillator(), gn=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
+    f.type='lowpass'; f.frequency.value=1600;
+    o.type='sine'; o.frequency.value=freq;
+    gn.gain.setValueAtTime(0,t);
+    gn.gain.linearRampToValueAtTime(g,t+0.05);
+    gn.gain.exponentialRampToValueAtTime(g*0.4,t+0.35);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(f); f.connect(gn); gn.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur); active.nodes.push(o);
+  }
+  melody.forEach((f,i) => note(f, now+i*tempo, tempo*1.5, vol));
+  chords.forEach((ch,i) => ch.forEach(f => note(f, now+i*4*tempo, 4*tempo*1.1, vol*0.3)));
+  active.timeout = setTimeout(() => { if(active.playing && active.id===id) playPoem(id); }, melody.length*tempo*1000-300);
+}
+
+function toggleCardAudio(id) {
+  initAudio();
+  const btn = document.getElementById(`listenCard-${id}`);
+  if (active.playing && active.id===id) { stopAudio(); return; }
+  stopAudio();
+  active.id=id; active.playing=true;
+  if(btn){ btn.classList.add('playing'); btn.textContent='■ Stop'; }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  playPoem(id);
+}
+
+let currentPoem = null;
+function toggleModalAudio() {
+  initAudio();
+  const btn = document.getElementById('listenModal');
+  if (active.playing && active.id===currentPoem) { stopAudio(); return; }
+  stopAudio();
+  active.id=currentPoem; active.playing=true;
+  btn.classList.add('playing'); btn.textContent='■ Stop';
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  playPoem(currentPoem);
+}
+
+// ── MODAL ────────────────────────────────────────────
+function openPoem(id) {
+  const p = poems[id]; if(!p) return;
+  currentPoem = id;
+  const html = p.stanzas.map(lines =>
+    `<div class="modal-stanza">${lines.map(l=>`<span class="modal-line">${l}</span>`).join('')}</div>`
+  ).join('');
+  document.getElementById('modalContent').innerHTML =
+    `<p class="modal-eyebrow">A Poem by</p><h2 class="modal-title">${p.title}</h2>${html}`;
+  const lm = document.getElementById('listenModal');
+  lm.classList.remove('playing'); lm.textContent='♩ Listen';
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closePoem(e, force) {
+  if (force||(e&&e.target===document.getElementById('modalBackdrop'))) {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    document.body.style.overflow='';
+    stopAudio();
+  }
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePoem(null,true); });
+
+// ── SCROLL REVEAL ────────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold:0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── CURSOR ───────────────────────────────────────────
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { cx=e.clientX; cy=e.clientY; });
+(function tick(){
+  cur.style.left=cx+'px'; cur.style.top=cy+'px';
+  rx+=(cx-rx)*0.12; ry+=(cy-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(tick);
+})();
+document.querySelectorAll('a,button,.poem-card').forEach(el => {
+  el.addEventListener('mouseenter',()=>{ cur.style.transform='translate(-50%,-50%) scale(2)'; ring.style.width='50px'; ring.style.height='50px'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.transform='translate(-50%,-50%) scale(1)'; ring.style.width='32px'; ring.style.height='32px'; });
+});
+</script>
+</body>
+</html>
